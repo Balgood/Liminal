@@ -6,7 +6,12 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*"
+      "/api/*",
+      "/docs", "/docs/*",
+      "/terms", "/terms/*",
+      "/privacy", "/privacy/*",
+      "/about", "/about/*",
+      "/contact", "/contact/*"
     ]
   },
   "previews": {},
