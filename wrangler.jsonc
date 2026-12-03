@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "liminal",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "."
+  },
+  "previews": {}
+}

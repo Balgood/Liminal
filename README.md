@@ -1,25 +1,37 @@
 # Liminal
 
-A dark, premium AI workspace concept inspired by the structure of Orbio, with an original Liminal visual identity.
+A premium, responsive intelligence workspace with an original visual identity and an interaction model inspired by the focused simplicity of Orbio.
 
-## Preview
+## Current experience
 
-This repository currently contains a static, responsive interface in `index.html`. It includes:
-- Responsive workspace layout with mobile navigation
-- Liminal brand system and ambient gradient styling
-- AI chat composer and conversation preview
-- Model selector, Private and Temporary toggles
-- Starter prompts and basic keyboard shortcuts
+- Responsive landing page and compact navigation
+- Dark visual system with violet/mint accents, ambient lighting, and glass-like surfaces
+- Central prompt composer with starter prompts
+- Model selector for Core, Reason, Swift, and Vision (UI preview only)
+- Private and Temporary controls (visual controls only; no privacy/session backend yet)
+- Responsive feature and developer sections
+- Accessible labels, reduced-motion support, and keyboard-friendly composer
 
-## Deploy on Cloudflare Pages
+## Cloudflare Pages deployment
 
-This is a static site. Connect this repository to Cloudflare Pages and use:
+Connect this repository to Cloudflare Pages:
+
 - Framework preset: **None**
 - Build command: leave empty
 - Build output directory: `/`
+- Root directory: `/`
 
-No build step is required.
+The site is static HTML, CSS, and JavaScript. No build step is required.
 
-## Important
+## Not connected yet
 
-Authentication, model APIs, file storage, billing, and real privacy guarantees are not connected yet. The chat currently demonstrates the interface only. Do not enter sensitive information into this preview.
+The current interface is a frontend preview. It does not yet provide real AI model calls, authentication, persistent conversation history, file storage, billing, or enforceable private/temporary sessions. Do not present the toggles as security guarantees until the backend is implemented and tested.
+
+## Project structure
+
+- `index.html` — semantic page structure and metadata
+- `styles.css` — responsive visual system and component styling
+- `app.js` — client-side interaction for composer, prompts, and model selection
+- `404.html` — branded not-found page for Cloudflare Pages
+- `_headers` — baseline browser security headers and static asset cache policies
+- `robots.txt` — crawler access policy

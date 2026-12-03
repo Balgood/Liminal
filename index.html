@@ -1,119 +1,49 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a0e">
-  <meta name="description" content="Liminal — a quieter frontier for intelligence. One space for thought, models and tools.">
-  <title>Liminal — The space between thought and possibility</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:dark;--bg:#090a0e;--panel:#101218;--panel2:#151821;--line:rgba(255,255,255,.085);--muted:#858b9b;--text:#f3f4f8;--accent:#b9a4ff;--cyan:#8ee8e0;--radius:18px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow:hidden}
-    button,textarea{font:inherit}button{color:inherit;cursor:pointer}
-    .ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 55% 34%,rgba(112,87,185,.12),transparent 36%),radial-gradient(ellipse at 85% 88%,rgba(50,142,143,.08),transparent 32%),#090a0e}
-    .ambient:before,.ambient:after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(100px);opacity:.12;animation:drift 18s ease-in-out infinite alternate}.ambient:before{background:#7859d8;top:-300px;left:30%}.ambient:after{background:#267e83;bottom:-390px;right:-120px;animation-delay:-8s}
-    @keyframes drift{to{transform:translate(90px,70px) scale(1.2)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes pulse{50%{opacity:.45;box-shadow:0 0 0 7px rgba(142,232,224,.04)}}
-    .app{height:100dvh;display:grid;grid-template-columns:260px 1fr;position:relative}
-    .sidebar{border-right:1px solid var(--line);background:rgba(10,11,16,.78);backdrop-filter:blur(24px);padding:22px 16px;display:flex;flex-direction:column;min-width:0;z-index:5}
-    .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 28px}.brand-mark{width:29px;height:29px;position:relative;display:grid;place-items:center}.brand-mark:before,.brand-mark:after{content:"";position:absolute;border:1.5px solid #c7b6ff;border-radius:9px;width:17px;height:17px;transform:rotate(45deg)}.brand-mark:after{width:10px;height:10px;border-color:#8ee8e0;transform:rotate(-45deg)}.brand-name{font:800 17px Manrope,sans-serif;letter-spacing:.18em}.brand-tag{font:10px 'DM Mono',monospace;color:#777d8e;letter-spacing:.13em;margin-left:auto}
-    .new-chat{height:44px;border:1px solid rgba(190,170,255,.22);border-radius:12px;background:linear-gradient(110deg,rgba(157,127,235,.14),rgba(107,206,199,.06));display:flex;align-items:center;gap:10px;padding:0 13px;font-size:13px;font-weight:600;transition:.2s}.new-chat:hover{border-color:rgba(190,170,255,.55);background:rgba(157,127,235,.18);transform:translateY(-1px)}.plus{font-size:19px;color:#c5b3ff;font-weight:400}
-    .side-label{font:10px 'DM Mono',monospace;letter-spacing:.14em;color:#646a7a;padding:27px 10px 11px;text-transform:uppercase}.nav-item{display:flex;align-items:center;gap:11px;padding:10px;border-radius:10px;color:#a2a7b5;font-size:12.5px;transition:.18s}.nav-item:hover,.nav-item.active{background:rgba(255,255,255,.055);color:#f3f4f8}.nav-icon{width:17px;text-align:center;color:#9298aa;font-size:15px}.history-empty{font-size:11px;color:#606676;line-height:1.6;padding:8px 10px}.side-bottom{margin-top:auto}.status-card{border:1px solid var(--line);border-radius:13px;padding:12px;background:rgba(255,255,255,.025)}.status-top{display:flex;align-items:center;gap:7px;font-size:11px;color:#c6cbd5}.live-dot{width:6px;height:6px;border-radius:50%;background:#8ee8c1;box-shadow:0 0 12px #8ee8c1;animation:pulse 2s infinite}.status-sub{font-size:10px;color:#73798a;margin:7px 0 0 13px}
-    .main{display:flex;flex-direction:column;min-width:0;position:relative}.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);border-bottom:1px solid rgba(255,255,255,.045)}.top-left{display:flex;align-items:center;gap:12px}.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:.13em;color:#777e8e}.top-actions{display:flex;align-items:center;gap:9px}.top-btn{border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:10px;padding:8px 12px;font-size:11px;color:#aeb3c0;transition:.2s}.top-btn:hover{border-color:#7562a8;color:#fff}.avatar{width:30px;height:30px;border-radius:50%;border:1px solid rgba(191,171,255,.3);background:linear-gradient(135deg,#514276,#172b37);display:grid;place-items:center;font-size:10px;color:#e6ddff}
-    .workspace{width:min(920px,calc(100% - 40px));margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#303341 transparent}.welcome{margin:auto auto 0;width:100%;padding:44px 0 25px;animation:rise .8s ease both}.orb{width:54px;height:54px;border-radius:18px;margin:0 auto 24px;display:grid;place-items:center;position:relative;background:linear-gradient(145deg,rgba(181,157,255,.17),rgba(115,224,213,.08));border:1px solid rgba(194,176,255,.22);box-shadow:0 0 55px rgba(151,122,227,.12),inset 0 1px rgba(255,255,255,.12)}.orb:before,.orb:after{content:"";position:absolute;border:1px solid rgba(201,185,255,.7);width:19px;height:19px;border-radius:7px;transform:rotate(45deg)}.orb:after{width:10px;height:10px;border-color:#8ee8e0;transform:rotate(-45deg)}
-    h1{font:500 clamp(34px,5.2vw,57px)/1.08 Manrope,sans-serif;letter-spacing:-.055em;text-align:center;margin:0 auto 15px;max-width:720px}.gradient-text{background:linear-gradient(100deg,#f4f1ff 15%,#b9a4ff 55%,#8ee8e0 100%);background-clip:text;-webkit-background-clip:text;color:transparent}.subtitle{text-align:center;color:#8b91a1;font-size:14px;line-height:1.7;margin:0 auto;max-width:490px}.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:min(620px,100%);margin:34px auto 0}.suggestion{background:rgba(255,255,255,.027);border:1px solid var(--line);border-radius:13px;text-align:left;padding:14px 15px;min-height:72px;transition:.2s}.suggestion:hover{background:rgba(168,146,230,.08);border-color:rgba(185,164,255,.34);transform:translateY(-2px)}.suggestion strong{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:#dfe1ea}.suggestion span{font-size:11px;color:#858b9b;line-height:1.4}.suggestion .s-icon{float:right;color:#bbaaff;font-size:15px}
-    .conversation{width:100%;padding:25px 0 22px;display:none;flex-direction:column;gap:20px}.message{display:flex;gap:12px;animation:rise .35s ease both}.message.user{justify-content:flex-end}.msg-avatar{width:27px;height:27px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:10px;background:rgba(178,157,245,.13);border:1px solid rgba(178,157,245,.2);color:#d4c6ff}.message.user .msg-avatar{order:2;background:rgba(142,232,224,.1);border-color:rgba(142,232,224,.2);color:#a7eee6}.bubble{max-width:min(700px,85%);font-size:13px;line-height:1.75;color:#c9cdd8;padding:11px 14px;border-radius:4px 14px 14px 14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.055)}.message.user .bubble{background:rgba(151,126,221,.12);border-color:rgba(185,164,255,.12);border-radius:14px 4px 14px 14px;color:#f0edfa}.typing{display:flex;gap:4px;padding:7px}.typing i{width:5px;height:5px;background:#b9a4ff;border-radius:50%;animation:pulse 1s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
-    .composer-wrap{width:min(920px,calc(100% - 40px));margin:0 auto;padding:18px 0 14px}.composer{border:1px solid rgba(185,164,255,.22);border-radius:18px;background:linear-gradient(145deg,rgba(24,25,35,.94),rgba(15,18,24,.96));box-shadow:0 12px 55px rgba(0,0,0,.25),0 0 35px rgba(142,119,220,.045);padding:13px 14px 11px;transition:.25s}.composer:focus-within{border-color:rgba(185,164,255,.48);box-shadow:0 12px 55px rgba(0,0,0,.3),0 0 35px rgba(142,119,220,.1)}textarea{width:100%;resize:none;outline:none;border:0;background:transparent;color:#f3f4f8;font-size:13px;line-height:1.6;min-height:46px;max-height:160px;padding:4px 3px}textarea::placeholder{color:#777e8e}.composer-tools{display:flex;align-items:center;gap:8px}.tool-btn{width:31px;height:30px;border:1px solid transparent;border-radius:9px;background:transparent;color:#9096a6;font-size:15px;display:grid;place-items:center}.tool-btn:hover{background:rgba(255,255,255,.06);color:#fff}.tool-spacer{flex:1}.mode-pill{display:flex;align-items:center;gap:6px;font-size:10px;color:#a8adbb;padding:6px 9px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.025)}.mode-pill .mini-dot{width:5px;height:5px;border-radius:50%;background:#8ee8e0}.send-btn{width:32px;height:32px;border:0;border-radius:10px;background:linear-gradient(135deg,#c5b2ff,#8ee8e0);color:#101118;font-size:16px;font-weight:700;box-shadow:0 3px 18px rgba(167,148,234,.2);transition:.2s}.send-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.send-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}.composer-note{text-align:center;color:#626878;font-size:10px;margin-top:12px}.composer-note span{color:#858b9b}
-    .model-select{position:relative}.model-menu{position:absolute;bottom:43px;right:0;width:260px;padding:8px;background:#171923;border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 20px 70px #000b;display:none;z-index:8}.model-menu.open{display:block;animation:rise .16s ease}.menu-head{font:10px 'DM Mono',monospace;color:#737a8b;padding:8px 9px;letter-spacing:.1em}.model-option{width:100%;border:0;background:transparent;text-align:left;padding:10px;border-radius:9px;display:flex;justify-content:space-between;font-size:12px;color:#d9dce5}.model-option:hover,.model-option.selected{background:rgba(185,164,255,.1)}.model-option small{color:#858b9b;font-size:10px}
-    .toggle{display:flex;align-items:center;gap:6px;font-size:10px;color:#a8adbb;cursor:pointer}.switch{width:27px;height:15px;border-radius:20px;background:#343744;position:relative;transition:.2s}.switch:after{content:"";position:absolute;width:11px;height:11px;top:2px;left:2px;border-radius:50%;background:#a2a7b5;transition:.2s}.toggle input{display:none}.toggle input:checked+.switch{background:#7560a9}.toggle input:checked+.switch:after{left:14px;background:#e7dcff}
-    .mobile-menu{display:none;border:0;background:none;font-size:20px;color:#aeb3c0}
-    .toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#20232d;border:1px solid var(--line);border-radius:10px;padding:10px 15px;font-size:11px;color:#e7e8ef;transition:.25s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(max-width:760px){body{overflow:hidden}.app{grid-template-columns:1fr}.sidebar{position:fixed;inset:0 auto 0 0;width:270px;transform:translateX(-105%);transition:.25s;box-shadow:25px 0 60px #0008}.sidebar.open{transform:translateX(0)}.mobile-menu{display:block}.topbar{height:62px;padding:0 17px}.top-actions{gap:6px}.top-btn{padding:7px 9px;font-size:10px}.workspace,.composer-wrap{width:calc(100% - 30px)}.welcome{padding:35px 0 18px}.suggestions{gap:8px;margin-top:27px}.suggestion{padding:12px;min-height:77px}.suggestion strong{font-size:11px}.suggestion span{font-size:10px}.composer-wrap{padding-bottom:10px}.composer{border-radius:16px}.mode-pill{font-size:9px}.toggle{font-size:9px}.brand-tag{display:none}}
-    @media(max-width:420px){.suggestions{grid-template-columns:1fr}.suggestion{min-height:unset}.suggestion span{font-size:11px}.subtitle{font-size:12px}.top-btn.optional{display:none}.composer-tools{gap:3px}.mode-pill{padding:5px 7px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
+<meta name="description" content="Liminal is a thoughtful space for intelligence. Explore ideas, work with models, and move from thought to possibility.">
+<meta property="og:title" content="Liminal — The private frontier of possibility"><meta property="og:description" content="A quieter space for intelligence. Bring your curiosity.">
+<title>Liminal — The private frontier of possibility</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='8' y='8' width='24' height='24' rx='8' transform='rotate(45 20 20)' fill='none' stroke='%23c1aaff' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='5' fill='none' stroke='%239ce9df' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="ambient"></div>
-  <div class="app">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand"><div class="brand-mark"></div><span class="brand-name">LIMINAL</span><span class="brand-tag">BETA</span></div>
-      <button class="new-chat" id="newChat"><span class="plus">＋</span> New conversation <span style="margin-left:auto;color:#777d8e;font-size:10px">⌘ K</span></button>
-      <div class="side-label">Workspace</div>
-      <div class="nav-item active"><span class="nav-icon">◈</span> Explore</div>
-      <div class="nav-item" data-toast="Your library is coming soon"><span class="nav-icon">▤</span> Library</div>
-      <div class="nav-item" data-toast="Discover tools and integrations soon"><span class="nav-icon">⌘</span> Tools &amp; apps</div>
-      <div class="side-label">Recent</div>
-      <div class="history-empty" id="historyEmpty">Your conversations will appear here.<br>Start with a new thought.</div>
-      <div id="historyList"></div>
-      <div class="side-bottom">
-        <div class="status-card"><div class="status-top"><span class="live-dot"></span> All systems operational</div><div class="status-sub">A little more room to think.</div></div>
-        <div class="nav-item" style="margin-top:12px" data-toast="Settings are coming soon"><span class="nav-icon">⚙</span> Settings <span style="margin-left:auto;color:#777d8e">↗</span></div>
-      </div>
-    </aside>
-    <main class="main">
-      <header class="topbar">
-        <div class="top-left"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><span class="eyebrow">A SPACE FOR WHAT'S NEXT</span></div>
-        <div class="top-actions"><button class="top-btn optional" id="docsBtn">Our approach ↗</button><button class="top-btn" id="signInBtn">Sign in</button><div class="avatar">L</div></div>
-      </header>
-      <section class="workspace" id="workspace">
-        <div class="welcome" id="welcome">
-          <div class="orb"></div>
-          <h1>The space between<br><span class="gradient-text">thought and possibility.</span></h1>
-          <p class="subtitle">A new kind of intelligence starts with a better question.<br>Bring your curiosity. We'll meet you there.</p>
-          <div class="suggestions">
-            <button class="suggestion" data-prompt="Help me turn a rough idea into a clear, actionable plan."><span class="s-icon">↗</span><strong>Shape an idea</strong><span>Turn a first thought into a real direction.</span></button>
-            <button class="suggestion" data-prompt="Explain a complex topic in a way that is clear, intuitive, and memorable."><span class="s-icon">⌁</span><strong>Understand something</strong><span>Make the complicated feel simple.</span></button>
-            <button class="suggestion" data-prompt="Help me explore creative directions for a project I'm working on."><span class="s-icon">✳</span><strong>Explore possibilities</strong><span>Find a fresh angle you haven't considered.</span></button>
-            <button class="suggestion" data-prompt="Help me write and refine something with clarity and character."><span class="s-icon">✎</span><strong>Make something</strong><span>Write, build, refine, and create.</span></button>
-          </div>
-        </div>
-        <div class="conversation" id="conversation" aria-live="polite"></div>
-      </section>
-      <div class="composer-wrap">
-        <div class="composer">
-          <textarea id="prompt" rows="2" placeholder="Ask anything. Start anywhere..." aria-label="Message Liminal"></textarea>
-          <div class="composer-tools">
-            <button class="tool-btn" id="attachBtn" title="Attach (demo)">＋</button>
-            <div class="model-select">
-              <button class="tool-btn" id="modelBtn" title="Choose model" style="width:auto;padding:0 8px;font-size:11px">Liminal Core ▾</button>
-              <div class="model-menu" id="modelMenu"><div class="menu-head">CHOOSE YOUR MODEL</div><button class="model-option selected" data-model="Liminal Core">Liminal Core <small>Balanced</small></button><button class="model-option" data-model="Liminal Reason">Liminal Reason <small>Deep thinking</small></button><button class="model-option" data-model="Liminal Swift">Liminal Swift <small>Fast response</small></button><button class="model-option" data-model="Liminal Vision">Liminal Vision <small>Visual tasks</small></button></div>
-            </div>
-            <div class="tool-spacer"></div>
-            <label class="toggle" title="Private mode is a visual prototype"><input type="checkbox" id="privateToggle" checked><span class="switch"></span><span>Private</span></label>
-            <label class="toggle" title="Temporary conversation is not saved in this demo"><input type="checkbox" id="temporaryToggle"><span class="switch"></span><span>Temporary</span></label>
-            <button class="send-btn" id="sendBtn" aria-label="Send message">↑</button>
-          </div>
-        </div>
-        <div class="composer-note">Liminal can make mistakes. <span>Stay curious, verify what matters.</span></div>
-      </div>
-    </main>
-  </div>
-  <div class="toast" id="toast"></div>
-  <script>
-    const $=s=>document.querySelector(s);
-    const prompt=$('#prompt'),send=$('#sendBtn'),welcome=$('#welcome'),conversation=$('#conversation'),workspace=$('#workspace'),toast=$('#toast');
-    let currentModel='Liminal Core',chatStarted=false,toastTimer;
-    function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
-    function fit(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,160)+'px';send.disabled=!prompt.value.trim()}
-    prompt.addEventListener('input',fit);
-    function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const avatar=document.createElement('div');avatar.className='msg-avatar';avatar.textContent=who==='user'?'L':'✳';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(avatar,bubble);conversation.append(row);workspace.scrollTop=workspace.scrollHeight;return row}
-    function sendMessage(value){const text=(value||prompt.value).trim();if(!text)return;if(!chatStarted){welcome.style.display='none';conversation.style.display='flex';chatStarted=true;$('#historyEmpty').style.display='none';const item=document.createElement('div');item.className='nav-item';item.textContent=text.length>25?text.slice(0,25)+'…':text;$('#historyList').prepend(item)}addMessage(text,'user');prompt.value='';fit();const wait=document.createElement('div');wait.className='message assistant';wait.innerHTML='<div class="msg-avatar">✳</div><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div>';conversation.append(wait);workspace.scrollTop=workspace.scrollHeight;setTimeout(()=>{wait.remove();addMessage('This is the Liminal interface preview. Connect an AI provider and backend to enable live model responses, secure sessions, and real conversation history. Your current message stays in this browser demo.','assistant')},850)}
-    send.addEventListener('click',()=>sendMessage());prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
-    document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{prompt.value=b.dataset.prompt;fit();prompt.focus()}));
-    $('#newChat').addEventListener('click',()=>{chatStarted=false;conversation.innerHTML='';conversation.style.display='none';welcome.style.display='block';prompt.value='';fit();$('#historyEmpty').style.display='block';$('#historyList').innerHTML='';$('#sidebar').classList.remove('open')});
-    $('#modelBtn').addEventListener('click',()=>$('#modelMenu').classList.toggle('open'));
-    document.querySelectorAll('.model-option').forEach(b=>b.addEventListener('click',()=>{currentModel=b.dataset.model;$('#modelBtn').textContent=currentModel+' ▾';document.querySelectorAll('.model-option').forEach(x=>x.classList.toggle('selected',x===b));$('#modelMenu').classList.remove('open')}));
-    document.addEventListener('click',e=>{if(!e.target.closest('.model-select'))$('#modelMenu').classList.remove('open')});
-    $('#attachBtn').addEventListener('click',()=>notify('File attachments will be available when storage is connected.'));
-    $('#signInBtn').addEventListener('click',()=>notify('Authentication is not connected in this preview.'));
-    $('#docsBtn').addEventListener('click',()=>notify('Liminal is being shaped around thoughtful, transparent AI.'));
-    document.querySelectorAll('[data-toast]').forEach(b=>b.addEventListener('click',()=>notify(b.dataset.toast)));
-    $('#mobileMenu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
-    document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#newChat').click();prompt.focus()}});
-    fit();
-  </script>
-</body>
-</html>
+<div class="ambient" aria-hidden="true"></div>
+<header class="topbar wrap">
+<a class="brand" href="#" aria-label="Liminal home"><span class="mark"></span><span class="brand-name">LIMINAL</span><span class="brand-beta">EARLY ACCESS</span></a>
+<nav class="nav" id="nav" aria-label="Main navigation"><a href="#experience">Experience</a><a href="#principles">Principles</a><a href="#developers">Developers</a></nav>
+<div class="nav-right"><button class="btn" id="signin">Sign in</button><a class="btn primary" href="#experience">Get started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button></div>
+</header>
+<main>
+<section class="hero wrap" id="experience">
+<div class="eyebrow">A NEW SPACE FOR INTELLIGENCE</div>
+<h1>The private frontier<br><span class="gradient">of possibility.</span></h1>
+<p class="hero-copy">Every idea deserves room to become something more.<br>Think clearly. Explore freely. Make the next move.</p>
+<div class="composer-shell"><div class="composer-glow"></div><div class="composer">
+<textarea id="prompt" rows="2" placeholder="Ask what you haven't asked yet…" aria-label="Message Liminal"></textarea>
+<div class="composer-bar">
+<button class="tool" id="attach" title="Attach a file">＋ Attach</button>
+<div class="model-wrap" style="position:relative"><button class="tool model" id="modelButton">Liminal Core ▾</button><div class="model-pop" id="modelPop"><small>SELECT A MODEL</small><button class="model-choice selected" data-model="Liminal Core">Liminal Core <span>Balanced</span></button><button class="model-choice" data-model="Liminal Reason">Liminal Reason <span>Deep reasoning</span></button><button class="model-choice" data-model="Liminal Swift">Liminal Swift <span>Fast</span></button><button class="model-choice" data-model="Liminal Vision">Liminal Vision <span>Visual</span></button></div></div>
+<span class="tool-spacer"></span>
+<label class="toggle"><input type="checkbox" checked><span class="switch"></span> Private</label>
+<label class="toggle"><input type="checkbox"><span class="switch"></span> Temporary</label>
+<button class="send" id="send" aria-label="Send message" disabled>↑</button>
+</div></div><div class="composer-caption">Your space, your pace. <b>Model connections are not active in this preview.</b></div></div>
+<div class="model-list"><span class="model-label">EXPLORE MODES</span><button class="model-chip active" data-model="Liminal Core">Core</button><button class="model-chip" data-model="Liminal Reason">Reason</button><button class="model-chip" data-model="Liminal Swift">Swift</button><button class="model-chip" data-model="Liminal Vision">Vision</button></div>
+<div class="quick-prompts"><button class="prompt-chip" data-prompt="Help me turn this early idea into a clear plan.">✳ Shape an idea</button><button class="prompt-chip" data-prompt="Explain a difficult concept with a simple example.">⌁ Understand something</button><button class="prompt-chip" data-prompt="Give me three unexpected creative directions for a new project.">↗ Explore possibilities</button><button class="prompt-chip" data-prompt="Help me write something clear, confident, and original.">✎ Create something</button></div>
+<div class="chat-output" id="chatOutput" aria-live="polite"></div>
+</section>
+<section class="section" id="principles"><div class="wrap">
+<div class="section-head"><span class="section-kicker">A DIFFERENT KIND OF WORKSPACE</span><h2>Less noise. More possibility.</h2><p>Liminal is being built around a simple belief: intelligence should feel powerful, considered, and entirely within reach.</p></div>
+<div class="feature-grid">
+<article class="feature"><div class="feature-icon">◇</div><h3>One considered space</h3><p>A focused interface that gives your thoughts room to breathe, without getting in the way of the work.</p></article>
+<article class="feature"><div class="feature-icon">⌘</div><h3>Models in one place</h3><p>A flexible model layer designed to bring different strengths into one coherent experience.</p></article>
+<article class="feature"><div class="feature-icon">◉</div><h3>Privacy by design</h3><p>Clear controls and transparent data practices are foundational goals—not claims made by this preview.</p></article>
+</div></div></section>
+<section class="section" id="developers"><div class="wrap"><div class="manifesto"><div><span class="section-kicker">BUILT TO EXPAND</span><h2>An open door for builders.</h2><p>We are shaping Liminal to grow beyond a chat window—with thoughtful integrations, developer tooling, and a flexible foundation.</p></div><a class="btn primary manifesto-action" href="https://github.com/Balgood/Liminal" target="_blank" rel="noreferrer">Explore the project ↗</a></div></div></section>
+</main>
+<footer class="footer wrap"><span>© 2026 LIMINAL. A space for what’s next.</span><div class="footer-links"><a href="#principles">Principles</a><a href="https://github.com/Balgood/Liminal" target="_blank" rel="noreferrer">GitHub ↗</a><a href="#" data-toast="Legal pages will be published before public launch.">Privacy &amp; terms</a></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js" defer></script>
+</body></html>
