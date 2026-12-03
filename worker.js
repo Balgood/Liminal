@@ -11,6 +11,7 @@ export default {
       return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
     }
 
+    const routePath = url.pathname.replace(/\\/+$/, "") || "/";
     const pageRoutes = {
       "/docs": "/docs/index.html",
       "/terms": "/terms/index.html",
@@ -19,9 +20,8 @@ export default {
       "/contact": "/contact/index.html"
     };
 
-    if (pageRoutes[url.pathname]) {
-      url.pathname = pageRoutes[url.pathname];
-      return env.ASSETS.fetch(new Request(url, request));
+    if (pageRoutes[routePath]) {
+      return env.ASSETS.fetch(new Request(new URL(pageRoutes[routePath], request.url), request));
     }
 
     if (url.pathname !== "/api/chat") {
