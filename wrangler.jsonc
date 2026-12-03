@@ -10,5 +10,15 @@
     ]
   },
   "previews": {},
-  "main": "worker.js"
+  "main": "worker.js",
+  "ratelimits": [
+    {
+      "name": "CHAT_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ]
 }
