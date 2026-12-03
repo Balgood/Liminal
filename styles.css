@@ -42,3 +42,11 @@
 .model-choice span{margin-left:auto;text-align:right;line-height:1.35}
 .model-choice:focus-visible,.model:focus-visible{outline:2px solid #c1aaff;outline-offset:2px}
 @media(max-width:480px){.model-wrap{z-index:50}.model-pop{width:min(290px,calc(100vw - 34px));left:0;bottom:calc(100% + 8px)}.model-choice{padding:12px 10px;min-height:46px;font-size:12px}.model-choice span{font-size:9px}}
+
+
+/* Conversation layout: keep the reply composer after the latest answer */
+.hero.conversation-active{padding-top:36px}
+.hero.conversation-active .composer-shell{margin-top:22px}
+.hero.conversation-active .chat-output{margin-top:22px;margin-bottom:0}
+.composer-shell{scroll-margin-bottom:18px}
+@media(max-width:760px){.hero.conversation-active{padding-top:28px}.hero.conversation-active .composer-shell{margin-top:18px}}
