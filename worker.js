@@ -11,7 +11,7 @@ export default {
       return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
     }
 
-    const routePath = url.pathname.replace(/\\/+$/, "") || "/";
+    const routePath = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
     const pageRoutes = {
       "/docs": "/docs/index.html",
       "/terms": "/terms/index.html",
