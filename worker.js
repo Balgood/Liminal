@@ -8,7 +8,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health" && request.method === "GET") {
-      return json({ ok: true, deepseek_configured: Boolean(env.DEEPSEEK_API_KEY) });
+      return json({ ok: true, groq_configured: Boolean(env.GROQ_API_KEY) });
     }
 
     if (url.pathname !== "/api/chat") {
@@ -30,8 +30,8 @@ export default {
       if (!success) return json({ error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." }, 429);
     }
 
-    if (!env.DEEPSEEK_API_KEY) {
-      return json({ error: "DeepSeek API belum dikonfigurasi. Tambahkan secret DEEPSEEK_API_KEY di Cloudflare Worker." }, 503);
+    if (!env.GROQ_API_KEY) {
+      return json({ error: "Groq API belum dikonfigurasi. Tambahkan secret GROQ_API_KEY di Cloudflare Worker." }, 503);
     }
 
     const length = Number(request.headers.get("content-length") || 0);
@@ -56,15 +56,14 @@ export default {
       messages.push({ role: item.role, content: item.content });
     }
 
-    const model = body.model === "Liminal Reason" ? "deepseek-v4-pro" : "deepseek-flash";
-    const thinking = body.model === "Liminal Reason" ? "enabled" : "disabled";
+    const model = body.model === "Liminal Reason" ? "openai/gpt-oss-120b" : "openai/gpt-oss-20b";
 
     let upstream;
     try {
-      upstream = await fetch("https://api.deepseek.com/chat/completions", {
+      upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${env.DEEPSEEK_API_KEY}`,
+          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
@@ -73,13 +72,12 @@ export default {
             { role: "system", content: "You are Liminal, a thoughtful, clear, helpful AI assistant. Respond in the same language as the user. Be accurate, transparent about uncertainty, and concise unless detail is useful." },
             ...messages
           ],
-          thinking: { type: thinking },
           stream: true,
           max_tokens: 2048
         })
       });
     } catch {
-      return json({ error: "Tidak dapat terhubung ke layanan DeepSeek. Coba lagi sebentar." }, 502);
+      return json({ error: "Tidak dapat terhubung ke layanan Groq. Coba lagi sebentar." }, 502);
     }
 
     if (!upstream.ok) {
@@ -89,7 +87,7 @@ export default {
           ? "API key DeepSeek tidak valid."
           : upstream.status === 402
             ? "Saldo atau kredit API DeepSeek tidak mencukupi."
-            : "DeepSeek sedang tidak dapat memproses permintaan.",
+            : "Groq sedang tidak dapat memproses permintaan.",
         provider_status: upstream.status,
         detail: detail.slice(0, 500)
       }, upstream.status === 429 ? 429 : 502);
