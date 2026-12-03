@@ -1,37 +1,34 @@
 # Liminal
 
-A premium, responsive intelligence workspace with an original visual identity and an interaction model inspired by the focused simplicity of Orbio.
+A premium, responsive AI workspace deployed on Cloudflare Workers.
 
 ## Current experience
 
-- Responsive landing page and compact navigation
-- Dark visual system with violet/mint accents, ambient lighting, and glass-like surfaces
-- Central prompt composer with starter prompts
-- Model selector for Core, Reason, Swift, and Vision (UI preview only)
-- Private and Temporary controls (visual controls only; no privacy/session backend yet)
-- Responsive feature and developer sections
-- Accessible labels, reduced-motion support, and keyboard-friendly composer
+- Responsive Liminal chat interface
+- Streaming AI responses through the DeepSeek API
+- `Liminal Core` uses `deepseek-flash`
+- `Liminal Reason` uses `deepseek-v4-pro` with thinking enabled
+- Request validation and per-IP rate limiting
+- API credentials stay server-side in a Cloudflare Worker secret
 
-## Cloudflare Pages deployment
+## Configure DeepSeek
 
-Connect this repository to Cloudflare Pages:
+1. Create an API key at https://platform.deepseek.com/
+2. In Cloudflare, open Workers & Pages → `liminal` → Settings → Variables and Secrets.
+3. Add a secret named `DEEPSEEK_API_KEY` and paste the key into the secret value.
+4. Deploy the latest `main` branch.
 
-- Framework preset: **None**
-- Build command: leave empty
-- Build output directory: `/`
-- Root directory: `/`
+Never put the DeepSeek key in frontend files or commit it to GitHub.
 
-The site is static HTML, CSS, and JavaScript. No build step is required.
+## Cloudflare Worker
+
+- Worker entry point: `worker.js`
+- Static assets: repository root, served through the `ASSETS` binding
+- Chat endpoint: `POST /api/chat`
+- Deployment command: `npx wrangler deploy`
+
+The API route streams responses from DeepSeek. The built-in Cloudflare rate limiter is approximate and is a basic abuse guard, not a strict spending quota.
 
 ## Not connected yet
 
-The current interface is a frontend preview. It does not yet provide real AI model calls, authentication, persistent conversation history, file storage, billing, or enforceable private/temporary sessions. Do not present the toggles as security guarantees until the backend is implemented and tested.
-
-## Project structure
-
-- `index.html` — semantic page structure and metadata
-- `styles.css` — responsive visual system and component styling
-- `app.js` — client-side interaction for composer, prompts, and model selection
-- `404.html` — branded not-found page for Cloudflare Pages
-- `_headers` — baseline browser security headers and static asset cache policies
-- `robots.txt` — crawler access policy
+File uploads, authentication, persistent conversation history, and enforceable Private/Temporary sessions are not implemented yet. The current chat history exists only in the active browser page and is not saved to a database.
