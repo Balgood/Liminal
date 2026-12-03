@@ -11,6 +11,9 @@
   },
   "previews": {},
   "main": "worker.js",
+  "ai": {
+    "binding": "AI"
+  },
   "ratelimits": [
     {
       "name": "CHAT_LIMITER",
