@@ -11,6 +11,19 @@ export default {
       return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
     }
 
+    const pageRoutes = {
+      "/docs": "/docs/index.html",
+      "/terms": "/terms/index.html",
+      "/privacy": "/privacy/index.html",
+      "/about": "/about/index.html",
+      "/contact": "/contact/index.html"
+    };
+
+    if (pageRoutes[url.pathname]) {
+      url.pathname = pageRoutes[url.pathname];
+      return env.ASSETS.fetch(new Request(url, request));
+    }
+
     if (url.pathname !== "/api/chat") {
       return env.ASSETS.fetch(request);
     }
