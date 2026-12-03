@@ -32,3 +32,6 @@ The current interface is a frontend preview. It does not yet provide real AI mod
 - `index.html` — semantic page structure and metadata
 - `styles.css` — responsive visual system and component styling
 - `app.js` — client-side interaction for composer, prompts, and model selection
+- `404.html` — branded not-found page for Cloudflare Pages
+- `_headers` — baseline browser security headers and static asset cache policies
+- `robots.txt` — crawler access policy
