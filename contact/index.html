@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
+<meta name="description" content="Liminal — a private space for intelligence.">
+<title>Contact — Liminal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='8' y='8' width='24' height='24' rx='8' transform='rotate(45 20 20)' fill='none' stroke='%23c1aaff' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='5' fill='none' stroke='%239ce9df' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<header class="topbar wrap">
+<a class="brand" href="/" aria-label="Liminal home"><span class="mark"></span><span class="brand-name">LIMINAL</span></a>
+<nav class="nav" id="siteNav" aria-label="Main navigation">
+<a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a>
+</nav>
+<div class="nav-right"><a class="btn primary" href="/#experience">Get started ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</header>
+<main class="wrap page-main">
+<section class="section page-section">
+<div class="section-head"><div class="section-kicker">GET IN TOUCH</div><h2>Contact</h2><p>Found a problem or have an idea to improve Liminal? Share feedback through the project's public issue tracker.</p></div>
+<div class="contact-panel"><p>For bug reports, feature requests, and project feedback, visit the Liminal issue tracker.</p><a class="btn primary" href="https://github.com/Balgood/Liminal/issues" target="_blank" rel="noopener noreferrer">Open GitHub Issues ↗</a></div>
+</section>
+</main>
+<footer class="footer wrap"><a class="brand footer-brand" href="/"><span class="mark"></span><span class="brand-name">LIMINAL</span></a><span>© 2026 Liminal. A space for possibility.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></div></footer>
+<script>
+const toggle=document.getElementById('menuToggle'),nav=document.getElementById('siteNav');
+toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});
+nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
+</script>
+</body></html>
