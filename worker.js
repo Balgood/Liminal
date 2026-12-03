@@ -75,9 +75,13 @@ export default {
       messages.push({ role: item.role, content: item.content });
     }
 
-    const model = body.model === "Liminal Reason"
-      ? "@cf/zai-org/glm-4.7-flash"
-      : "@cf/google/gemma-4-26b-a4b-it";
+    const modelMap = {
+      "Liminal Core": "@cf/google/gemma-4-26b-a4b-it",
+      "Liminal Reason": "@cf/zai-org/glm-4.7-flash",
+      "Liminal Swift": "@cf/qwen/qwen3-30b-a3b-fp8",
+      "Liminal Pro": "@cf/openai/gpt-oss-20b"
+    };
+    const model = modelMap[body.model] || modelMap["Liminal Core"];
 
     try {
       const stream = await env.AI.run(model, {
