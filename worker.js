@@ -20,6 +20,12 @@ export default {
       return json({ error: "Origin not allowed." }, 403);
     }
 
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (env.CHAT_LIMITER) {
+      const { success } = await env.CHAT_LIMITER.limit({ key: clientIp });
+      if (!success) return json({ error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." }, 429);
+    }
+
     if (!env.DEEPSEEK_API_KEY) {
       return json({ error: "DeepSeek API belum dikonfigurasi. Tambahkan secret DEEPSEEK_API_KEY di Cloudflare Worker." }, 503);
     }
