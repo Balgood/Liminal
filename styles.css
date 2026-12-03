@@ -264,3 +264,62 @@ h1{text-shadow:0 12px 70px rgba(157,132,218,.13)}
   .model-select-wrap{min-width:170px;height:39px}
   .model-select{font-size:11px;padding-left:10px}
 }
+
+
+/* Refined compact chat workspace */
+.composer-shell,
+.chat-output{
+  width:min(680px,100%);
+}
+.composer-shell{margin-top:34px}
+.composer{
+  padding:14px 16px 11px;
+  border-radius:16px;
+  border-color:rgba(199,181,255,.24);
+  box-shadow:0 14px 54px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.045);
+}
+.composer textarea{
+  min-height:56px;
+  max-height:150px;
+  padding:3px 2px 10px;
+  font-size:13px;
+  line-height:1.6;
+}
+.composer-bar{gap:6px}
+.composer-caption{margin-top:9px;font-size:9px;letter-spacing:.025em}
+.chat-output{
+  margin-top:22px;
+  gap:11px;
+}
+.message{gap:9px}
+.message-mark{
+  width:27px;height:27px;border-radius:9px;
+  font-size:10px;
+  box-shadow:inset 0 1px rgba(255,255,255,.06);
+}
+.bubble{
+  max-width:min(80%,590px);
+  padding:11px 14px;
+  border-radius:5px 13px 13px 13px;
+  font-size:12px;
+  line-height:1.75;
+  box-shadow:0 7px 24px rgba(0,0,0,.10);
+}
+.message.user .bubble{
+  border-radius:13px 5px 13px 13px;
+}
+@media(max-width:760px){
+  .composer-shell,.chat-output{width:100%}
+  .composer-shell{margin-top:28px}
+  .composer{padding:12px 12px 10px;border-radius:14px}
+  .composer textarea{min-height:54px;max-height:130px;font-size:13px}
+  .chat-output{margin-top:18px;gap:10px}
+  .bubble{max-width:88%;padding:10px 12px;font-size:12px}
+}
+@media(max-width:480px){
+  .composer-shell{margin-top:24px}
+  .composer-bar{gap:4px}
+  .model-select-wrap{min-width:160px;height:36px}
+  .tool{height:30px;font-size:10px}
+  .send{width:32px;height:32px}
+}
