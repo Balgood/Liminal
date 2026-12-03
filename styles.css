@@ -21,3 +21,13 @@
 .contact-action{margin-top:20px!important}
 .footer-brand .brand-name{font-size:13px}
 @media(max-width:760px){.info-grid{grid-template-columns:1fr}.legal-copy{padding:22px 19px}.footer{align-items:flex-start}}
+
+/* Standalone information pages */
+.page-main{min-height:calc(100vh - 170px)}
+.page-section{max-width:900px;margin:0 auto;padding-top:76px;padding-bottom:88px}
+.page-section .section-head{margin-bottom:34px}
+.page-section .legal-copy{max-width:790px}
+.page-section .info-grid{max-width:850px;margin:0 auto}
+.contact-panel{max-width:620px;margin:0 auto;padding:30px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02);text-align:center}
+.contact-panel p{font-size:13px;color:#9298a7;line-height:1.8;margin:0 0 22px}
+@media(max-width:760px){.page-section{padding-top:56px;padding-bottom:64px}.page-main{min-height:calc(100vh - 190px)}}
