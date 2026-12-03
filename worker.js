@@ -84,9 +84,9 @@ export default {
       const detail = await upstream.text();
       return json({
         error: upstream.status === 401
-          ? "API key DeepSeek tidak valid."
+          ? "API key Groq tidak valid."
           : upstream.status === 402
-            ? "Saldo atau kredit API DeepSeek tidak mencukupi."
+            ? "Akses atau kuota Groq tidak mencukupi."
             : "Groq sedang tidak dapat memproses permintaan.",
         provider_status: upstream.status,
         detail: detail.slice(0, 500)
