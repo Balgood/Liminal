@@ -41,12 +41,12 @@ async function submit(text=prompt.value){
         if(!payload||payload==='[DONE]')continue;
         try{
           const chunk=JSON.parse(payload);
-          const delta=chunk.choices?.[0]?.delta?.content;
+          const delta=chunk.choices?.[0]?.delta?.content ?? chunk.response;
           if(typeof delta==='string'){answer+=delta;bubble.textContent=answer;output.scrollIntoView({block:'end',behavior:'smooth'});}
         }catch{}
       }
     }
-    if(!answer)throw new Error('DeepSeek belum mengirim jawaban. Silakan coba lagi.');
+    if(!answer)throw new Error('Liminal belum mengirim jawaban. Silakan coba lagi.');
     history.push({role:'assistant',content:answer});
   }catch(error){
     assistantRow.remove();
@@ -59,6 +59,8 @@ async function submit(text=prompt.value){
 }
 send.addEventListener('click',()=>submit());
 prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
+$('#menuToggle').addEventListener('click',()=>{const nav=$('#siteNav');const open=nav.classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(open));});
+$('#siteNav a').forEach(link=>link.addEventListener('click',()=>{$('#siteNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false')}));
 $('#modelButton').addEventListener('click',()=>$('#modelPop').classList.toggle('open'));
 $$('.model-choice').forEach(b=>b.addEventListener('click',()=>{model=b.dataset.model;$('#modelButton').textContent=model+' ▾';$$('.model-choice').forEach(x=>x.classList.toggle('selected',x===b));$('#modelPop').classList.remove('open')}));
 document.addEventListener('click',e=>{if(!e.target.closest('.model-wrap'))$('#modelPop').classList.remove('open')});
