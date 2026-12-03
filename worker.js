@@ -8,7 +8,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health" && request.method === "GET") {
-      return json({ ok: true, groq_configured: Boolean(env.GROQ_API_KEY) });
+      return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
     }
 
     if (url.pathname !== "/api/chat") {
@@ -30,8 +30,8 @@ export default {
       if (!success) return json({ error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." }, 429);
     }
 
-    if (!env.GROQ_API_KEY) {
-      return json({ error: "Groq API belum dikonfigurasi. Tambahkan secret GROQ_API_KEY di Cloudflare Worker." }, 503);
+    if (!env.AI) {
+      return json({ error: "Cloudflare Workers AI belum terhubung. Periksa binding AI pada Worker." }, 503);
     }
 
     const length = Number(request.headers.get("content-length") || 0);
@@ -48,7 +48,13 @@ export default {
       return json({ error: "Riwayat percakapan tidak valid." }, 400);
     }
 
-    const messages = [];
+    const messages = [
+      {
+        role: "system",
+        content: "You are Liminal, a thoughtful, clear, helpful AI assistant. Respond in the same language as the user. Be accurate, transparent about uncertainty, and concise unless detail is useful."
+      }
+    ];
+
     for (const item of body.messages) {
       if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string" || !item.content.trim() || item.content.length > 12000) {
         return json({ error: "Isi pesan tidak valid." }, 400);
@@ -56,49 +62,29 @@ export default {
       messages.push({ role: item.role, content: item.content });
     }
 
-    const model = body.model === "Liminal Reason" ? "openai/gpt-oss-120b" : "openai/gpt-oss-20b";
+    const model = body.model === "Liminal Reason"
+      ? "@cf/zai-org/glm-4.7-flash"
+      : "@cf/google/gemma-4-26b-a4b-it";
 
-    let upstream;
     try {
-      upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: "system", content: "You are Liminal, a thoughtful, clear, helpful AI assistant. Respond in the same language as the user. Be accurate, transparent about uncertainty, and concise unless detail is useful." },
-            ...messages
-          ],
-          stream: true,
-          max_tokens: 2048
-        })
+      const stream = await env.AI.run(model, {
+        messages,
+        stream: true,
+        max_tokens: 2048
       });
-    } catch {
-      return json({ error: "Tidak dapat terhubung ke layanan Groq. Coba lagi sebentar." }, 502);
-    }
 
-    if (!upstream.ok) {
-      const detail = await upstream.text();
+      return new Response(stream, {
+        headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          "x-content-type-options": "nosniff"
+        }
+      });
+    } catch (error) {
       return json({
-        error: upstream.status === 401
-          ? "API key Groq tidak valid."
-          : upstream.status === 402
-            ? "Akses atau kuota Groq tidak mencukupi."
-            : "Groq sedang tidak dapat memproses permintaan.",
-        provider_status: upstream.status,
-        detail: detail.slice(0, 500)
-      }, upstream.status === 429 ? 429 : 502);
+        error: "Cloudflare Workers AI gagal memproses permintaan. Periksa kuota harian atau ketersediaan model.",
+        detail: String(error?.message || error).slice(0, 400)
+      }, 502);
     }
-
-    return new Response(upstream.body, {
-      headers: {
-        "content-type": "text/event-stream; charset=utf-8",
-        "cache-control": "no-cache, no-transform",
-        "x-content-type-options": "nosniff"
-      }
-    });
   }
 };
