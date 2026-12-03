@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const prompt=$('#prompt'),send=$('#send'),output=$('#chatOutput'),toast=$('#toast');
+const prompt=$('#prompt'),send=$('#send'),output=$('#chatOutput'),toast=$('#toast'),composerShell=$('.composer-shell');
+let conversationLayout=false;
+function placeComposerAfterChat(){if(!conversationLayout){composerShell.parentNode.insertBefore(output,composerShell);composerShell.closest('.hero').classList.add('conversation-active');conversationLayout=true;}}
 let model='Liminal Core',toastTimer,isBusy=false;
 const history=[];
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
@@ -8,6 +10,7 @@ prompt.addEventListener('input',resize);
 function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';mark.textContent=who==='user'?'L':'✳';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
 async function submit(text=prompt.value){
   text=text.trim();if(!text||isBusy)return;
+  placeComposerAfterChat();
   output.classList.add('visible');
   addMessage(text,'user');
   history.push({role:'user',content:text});
@@ -54,7 +57,7 @@ async function submit(text=prompt.value){
     addMessage(error.message||'Terjadi kesalahan saat menghubungi AI.','assistant');
     notify(error.message||'Koneksi AI bermasalah.');
   }finally{
-    isBusy=false;resize();prompt.focus();
+    isBusy=false;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
   }
 }
 send.addEventListener('click',()=>submit());
