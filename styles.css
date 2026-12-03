@@ -7,3 +7,17 @@
 @media(max-width:760px){.wrap{width:calc(100% - 34px)}.topbar{height:66px}.nav{display:none;position:absolute;top:65px;left:0;right:0;padding:18px;background:#101219;border:1px solid var(--line);border-radius:0 0 14px 14px;flex-direction:column;align-items:flex-start;gap:18px}.nav.open{display:flex}.menu-toggle{display:block}.nav-right .btn:not(.primary){display:none}.hero{padding:72px 0 60px}.feature-grid{grid-template-columns:1fr 1fr}.manifesto{padding:27px;align-items:flex-start;flex-direction:column}.section{padding:62px 0}}
 @media(max-width:480px){.wrap{width:calc(100% - 28px)}.brand-name{font-size:14px}.brand-beta{display:none}.nav-right .primary{padding:9px 11px}.hero{padding:62px 0 52px}h1{font-size:clamp(39px,11vw,52px)}.hero-copy{font-size:12px}.composer{padding:13px 12px 11px}.composer textarea{font-size:13px;min-height:72px}.composer-bar{gap:3px}.tool{padding:0 7px}.toggle{font-size:9px}.feature-grid{grid-template-columns:1fr}.feature{min-height:170px}.model-list{gap:6px}.model-chip{font-size:9px;padding:7px 9px}.footer{align-items:flex-start;gap:18px;flex-direction:column}.footer-links{gap:15px}.section-head p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Documentation and policy pages */
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.info-card{border:1px solid var(--line);border-radius:15px;padding:23px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
+.info-index{font:9px 'DM Mono',monospace;letter-spacing:.14em;color:#a99bd0}
+.info-card h3,.legal-copy h3{font:600 15px Manrope,sans-serif;color:#eeeaf8;margin:17px 0 8px}
+.info-card p,.legal-copy p{font-size:12px;color:#9298a7;line-height:1.85;margin:0}
+.legal-copy{max-width:790px;margin:0 auto;border:1px solid var(--line);border-radius:16px;padding:28px 30px;background:rgba(255,255,255,.018)}
+.legal-copy h3{margin:22px 0 7px}.legal-copy h3:first-child{margin-top:0}
+.legal-copy p+p{margin-top:12px}
+.legal-copy .legal-note{margin-top:25px;padding-top:17px;border-top:1px solid var(--line);font-size:10px;color:#747b8b}
+.contact-action{margin-top:20px!important}
+.footer-brand .brand-name{font-size:13px}
+@media(max-width:760px){.info-grid{grid-template-columns:1fr}.legal-copy{padding:22px 19px}.footer{align-items:flex-start}}
