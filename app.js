@@ -1,14 +1,66 @@
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const prompt=$('#prompt'),send=$('#send'),output=$('#chatOutput'),toast=$('#toast');
-let model='Liminal Core',toastTimer;
-function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
-function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=!prompt.value.trim()}
+let model='Liminal Core',toastTimer,isBusy=false;
+const history=[];
+function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
+function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||!prompt.value.trim()}
 prompt.addEventListener('input',resize);
 function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';mark.textContent=who==='user'?'L':'✳';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
-function submit(text=prompt.value){text=text.trim();if(!text)return;output.classList.add('visible');addMessage(text,'user');prompt.value='';resize();const waiting=addMessage('Thinking…','assistant');setTimeout(()=>{waiting.querySelector('.bubble').textContent='The Liminal interface is ready for its intelligence layer. Connect an approved model provider to enable live responses. This preview does not send your message to an AI service.'},650)}
-send.addEventListener('click',()=>submit());prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit() }});
+async function submit(text=prompt.value){
+  text=text.trim();if(!text||isBusy)return;
+  output.classList.add('visible');
+  addMessage(text,'user');
+  history.push({role:'user',content:text});
+  prompt.value='';resize();isBusy=true;resize();
+  const assistantRow=addMessage('','assistant');
+  const bubble=assistantRow.querySelector('.bubble');
+  let answer='';
+  try{
+    const response=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model,messages:history.slice(-20)})
+    });
+    if(!response.ok){
+      let info={};try{info=await response.json()}catch{}
+      throw new Error(info.error||'Permintaan AI gagal. Coba lagi.');
+    }
+    if(!response.body)throw new Error('Stream jawaban tidak tersedia.');
+    const reader=response.body.getReader();
+    const decoder=new TextDecoder();
+    let buffer='';
+    while(true){
+      const {value,done}=await reader.read();
+      if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      const lines=buffer.split('\n');buffer=lines.pop()||'';
+      for(const line of lines){
+        const trimmed=line.trim();
+        if(!trimmed.startsWith('data:'))continue;
+        const payload=trimmed.slice(5).trim();
+        if(!payload||payload==='[DONE]')continue;
+        try{
+          const chunk=JSON.parse(payload);
+          const delta=chunk.choices?.[0]?.delta?.content;
+          if(typeof delta==='string'){answer+=delta;bubble.textContent=answer;output.scrollIntoView({block:'end',behavior:'smooth'});}
+        }catch{}
+      }
+    }
+    if(!answer)throw new Error('DeepSeek belum mengirim jawaban. Silakan coba lagi.');
+    history.push({role:'assistant',content:answer});
+  }catch(error){
+    assistantRow.remove();
+    history.pop();
+    addMessage(error.message||'Terjadi kesalahan saat menghubungi AI.','assistant');
+    notify(error.message||'Koneksi AI bermasalah.');
+  }finally{
+    isBusy=false;resize();prompt.focus();
+  }
+}
+send.addEventListener('click',()=>submit());
+prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
 $('#modelButton').addEventListener('click',()=>$('#modelPop').classList.toggle('open'));
 $$('.model-choice').forEach(b=>b.addEventListener('click',()=>{model=b.dataset.model;$('#modelButton').textContent=model+' ▾';$$('.model-choice').forEach(x=>x.classList.toggle('selected',x===b));$('#modelPop').classList.remove('open')}));
 document.addEventListener('click',e=>{if(!e.target.closest('.model-wrap'))$('#modelPop').classList.remove('open')});
-$('#attach').addEventListener('click',()=>notify('File uploads will be enabled with storage integration.'));
+$('#attach').addEventListener('click',()=>notify('File uploads will be enabled in a later step.'));
 resize();
