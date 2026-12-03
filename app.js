@@ -61,8 +61,11 @@ send.addEventListener('click',()=>submit());
 prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
 $('#menuToggle').addEventListener('click',()=>{const nav=$('#siteNav');const open=nav.classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(open));});
 $('#siteNav a').forEach(link=>link.addEventListener('click',()=>{$('#siteNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false')}));
-$('#modelButton').addEventListener('click',()=>$('#modelPop').classList.toggle('open'));
-$$('.model-choice').forEach(b=>b.addEventListener('click',()=>{model=b.dataset.model;$('#modelButton').textContent=model+' ▾';$$('.model-choice').forEach(x=>x.classList.toggle('selected',x===b));$('#modelPop').classList.remove('open')}));
-document.addEventListener('click',e=>{if(!e.target.closest('.model-wrap'))$('#modelPop').classList.remove('open')});
+const modelButton=$('#modelButton'),modelPop=$('#modelPop'),modelWrap=$('.model-wrap');
+function closeModelMenu(){modelPop.classList.remove('open');modelButton.setAttribute('aria-expanded','false')}
+modelButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const open=!modelPop.classList.contains('open');modelPop.classList.toggle('open',open);modelButton.setAttribute('aria-expanded',String(open))});
+$('.model-choice').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();model=b.dataset.model;modelButton.textContent=model+' ▾';$('.model-choice').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-checked',String(x===b))});closeModelMenu();notify(model+' dipilih')}));
+document.addEventListener('click',e=>{if(!e.target.closest('.model-wrap'))closeModelMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModelMenu()});
 $('#attach').addEventListener('click',()=>notify('File uploads will be enabled in a later step.'));
 resize();
