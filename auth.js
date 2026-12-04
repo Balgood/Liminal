@@ -43,7 +43,13 @@ function show(m){
  description.textContent=m==='login'?'Sign in to continue your conversations.':'Create an account to keep your conversations in sync.';
  submit.innerHTML=(m==='login'?'Sign in':'Create account')+' <span>↗</span>';
  switchButton.textContent=m==='login'?'New to Liminal? Create an account':'Already have an account? Sign in';
- say('');dialog.hidden=false;dialog.classList.add('is-open');
+ say('');dialog.hidden=false;dialog.classList.remove('is-open');
+ requestAnimationFrame(()=>dialog.classList.add('is-open'));
+}
+function closeDialog(){
+ if(dialog.hidden)return;
+ dialog.classList.remove('is-open');
+ window.setTimeout(()=>{if(!dialog.classList.contains('is-open'))dialog.hidden=true;},240);
 }
 accountButton.addEventListener('click',async()=>{
  const ready=await api.ready;
@@ -55,7 +61,9 @@ accountButton.addEventListener('click',async()=>{
   }
  }else{show('login');if(!ready)say('Authentication could not be initialized. Reload the page and try again.');}
 });
-document.getElementById('authClose').addEventListener('click',()=>{dialog.hidden=true;dialog.classList.remove('is-open');});
+document.getElementById('authClose').addEventListener('click',closeDialog);
+dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!dialog.hidden)closeDialog();});
 switchButton.addEventListener('click',()=>show(mode==='login'?'signup':'login'));
 async function authenticate(e){
  if(e)e.preventDefault();
@@ -86,7 +94,7 @@ async function authenticate(e){
    }
   }
   say('Successfully '+(mode==='login'?'signed in.':'created your account and signed in.'));
-  setTimeout(()=>{dialog.hidden=true;dialog.classList.remove('is-open');},650);
+  setTimeout(closeDialog,650);
  }catch(error){say(error.message||'Authentication failed. Please try again.');}
  finally{submit.disabled=false;}
 }
