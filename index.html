@@ -15,9 +15,10 @@
 <nav class="nav" id="siteNav" aria-label="Main navigation">
 <a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a>
 </nav>
-<div class="nav-right"><a class="btn btn-workspace" href="#prompt">Ask Liminal <span aria-hidden="true">↗</span></a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+<div class="nav-right"><button class="btn btn-account" id="accountButton" type="button">Sign in</button><a class="btn btn-workspace" href="#prompt">Ask Liminal <span aria-hidden="true">↗</span></a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
 </header>
 <main>
+<section class="history-panel wrap" id="historyPanel" hidden><div class="history-heading"><span>YOUR WORKSPACE</span><button id="newChat" type="button">＋ New chat</button></div><div id="conversationList" class="conversation-list"></div></section>
 <section class="hero wrap" id="experience">
 <div class="eyebrow">A NEW SPACE FOR INTELLIGENCE</div>
 <h1>The private frontier<br><span class="gradient">of possibility.</span></h1>
@@ -46,5 +47,13 @@
 </main>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js" defer></script>
+<dialog class="auth-dialog" id="authDialog"><form id="authForm" class="auth-card">
+<button class="auth-close" id="authClose" type="button" aria-label="Close">×</button><div class="auth-kicker">YOUR PRIVATE SPACE</div>
+<h2 id="authTitle">Welcome back.</h2><p id="authDescription">Sign in to continue your conversations.</p>
+<label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+<label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+<button class="auth-submit" id="authSubmit" type="submit">Sign in <span>↗</span></button>
+<button class="auth-switch" id="authSwitch" type="button">New to Liminal? Create an account</button><div class="auth-feedback" id="authFeedback" role="status"></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js" defer></script><script src="app.js" defer></script>
 </body></html>
