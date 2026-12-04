@@ -15,6 +15,34 @@ export default {
       return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
     }
 
+    if (url.pathname.startsWith("/api/auth/")) {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
+      if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Supabase belum dikonfigurasi." }, 503);
+
+      const authPath = url.pathname.slice("/api/auth/".length);
+      const allowed = authPath === "signup" || authPath === "logout" || (authPath === "token" && url.searchParams.get("grant_type") === "password");
+      if (!allowed) return json({ error: "Auth endpoint tidak diizinkan." }, 404);
+
+      const target = env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/" + authPath + url.search;
+      const headers = new Headers({ "apikey": env.SUPABASE_ANON_KEY, "content-type": "application/json" });
+      const authorization = request.headers.get("Authorization");
+      if (authorization && authorization.startsWith("Bearer ")) headers.set("Authorization", authorization);
+      try {
+        const upstream = await fetch(target, { method: "POST", headers, body: await request.text() });
+        return new Response(upstream.body, {
+          status: upstream.status,
+          headers: {
+            "content-type": upstream.headers.get("content-type") || "application/json",
+            "cache-control": "no-store"
+          }
+        });
+      } catch (error) {
+        return json({ error: "Worker tidak dapat terhubung ke Supabase Auth.", detail: String(error?.message || error).slice(0, 240) }, 502);
+      }
+    }
+
     if (url.pathname !== "/api/chat") {
       return env.ASSETS.fetch(request);
     }
