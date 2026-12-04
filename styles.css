@@ -1317,3 +1317,94 @@ img.auth-logo{
 
 /* Keep the contract-address shortcut hidden until the Liminal token address is ready */
 .composer-bar .contract-button{display:none!important}
+
+
+/* Desktop layout refinement — preserve all existing tablet and mobile layouts */
+@media (min-width:761px){
+  .wrap{
+    width:min(1240px,calc(100% - 64px));
+  }
+
+  /* Give the brand/actions their own row and keep navigation on a clean second row. */
+  .topbar{
+    height:auto;
+    min-height:76px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:
+      "brand actions"
+      "navigation navigation";
+    align-items:center;
+    column-gap:28px;
+    row-gap:10px;
+    padding:15px 0 13px;
+  }
+  .topbar>.brand{grid-area:brand;min-width:0}
+  .topbar>.nav-right{grid-area:actions;justify-self:end}
+  .topbar>.nav{
+    grid-area:navigation;
+    width:100%;
+    min-width:0;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    column-gap:clamp(13px,1.55vw,22px);
+    row-gap:9px;
+    padding-top:10px;
+    border-top:1px solid rgba(205,196,255,.07);
+    font-size:11px;
+  }
+  .nav a,.nav button{flex:0 0 auto}
+  .nav-social-label{
+    margin-left:3px;
+    padding-left:15px;
+    border-left:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .nav a.nav-social{gap:6px;font-size:10px;white-space:nowrap}
+  .nav a.nav-social img{width:22px;height:22px;flex-basis:22px}
+  .nav-account{padding:8px 12px;margin-left:3px}
+
+  /* Keep the hero and chat workspace within predictable desktop widths. */
+  .hero{padding-top:76px;padding-bottom:66px}
+  .hero-intro{width:min(100%,900px);margin-inline:auto}
+  .hero-copy{max-width:560px}
+  .composer-shell,.chat-output{width:min(820px,100%)}
+  .composer{min-width:0}
+  .composer-bar{min-width:0;row-gap:9px}
+  .composer-bar>*{min-width:0}
+  .composer-bar .tool-spacer{min-width:14px}
+  .composer-bar .model-picker{flex:0 1 172px;min-width:145px}
+  .composer-bar .toggle{flex:0 0 auto}
+  .composer-bar .send{flex:0 0 33px}
+
+  /* Let cards grow with their content instead of forcing text into fixed heights. */
+  .feature-grid,.info-grid,.ecosystem-grid{align-items:stretch}
+  .feature,.info-card,.ecosystem-card{min-width:0;height:100%}
+  .feature p,.info-card p,.ecosystem-card>p,.research-strip p,
+  .manifesto p,.section-head p{overflow-wrap:anywhere}
+  .ecosystem-card>p{min-height:0}
+  .ecosystem-page .ecosystem-card{min-height:0}
+  .ecosystem-page .ecosystem-card>p{min-height:0}
+  .ecosystem-links{row-gap:12px}
+  .research-strip{min-width:0}
+  .research-actions{min-width:0;align-items:center}
+  .research-prompt{min-width:0;max-width:100%;white-space:normal}
+
+  /* Prevent footer content from colliding at intermediate desktop widths. */
+  .footer{flex-wrap:wrap;column-gap:28px;row-gap:16px}
+  .footer>span{min-width:180px}
+  .footer-links{flex-wrap:wrap;row-gap:10px}
+  .page-section{width:min(100%,1040px)}
+}
+
+@media (min-width:761px) and (max-width:980px){
+  .wrap{width:calc(100% - 48px)}
+  .nav{column-gap:13px!important}
+  .nav a.nav-social span{display:none}
+  .nav-social-label{margin-left:0}
+  .ecosystem-card{padding:20px}
+  .research-strip{grid-template-columns:1fr;gap:18px}
+  .research-actions{justify-content:flex-start}
+}
