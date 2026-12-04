@@ -39,7 +39,7 @@ export default {
       const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
       if (!token) return json({ error: "Silakan masuk untuk menggunakan Liminal." }, 401);
       try {
-        const authResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
+        const authResponse = await fetch((env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL) + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
         if (!authResponse.ok) return json({ error: "Sesi masuk tidak valid. Silakan masuk kembali." }, 401);
       } catch { return json({ error: "Tidak dapat memverifikasi sesi akun." }, 503); }
     }
