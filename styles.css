@@ -1254,3 +1254,62 @@ img.auth-logo{
   .composer-bar .tool-spacer{flex:1 1 8px!important;}
   .composer-bar .send{margin-left:auto!important;}
 }
+
+
+/* Contract address shortcut beside the send control */
+.contract-entry{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  margin:0 0 10px;
+}
+.contract-entry[hidden]{display:none!important}
+.contract-entry input{
+  flex:1;
+  min-width:0;
+  height:38px;
+  padding:0 12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  outline:none;
+  background:var(--surface-2);
+  color:var(--text);
+  font:11px var(--font-ui);
+}
+.contract-entry input:focus{border-color:var(--accent)}
+.contract-entry button{
+  height:38px;
+  padding:0 14px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface-2);
+  color:var(--text);
+  font-size:11px;
+}
+.contract-entry button:hover{border-color:var(--accent)}
+.composer-bar .contract-button{
+  order:98!important;
+  flex:0 0 auto!important;
+  height:34px;
+  min-width:42px;
+  padding:0 9px;
+  margin-left:auto!important;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface-2);
+  color:var(--text);
+  font:650 10px var(--font-ui);
+  letter-spacing:.04em;
+  transition:border-color .18s ease,background .18s ease;
+}
+.composer-bar .contract-button:hover,
+.composer-bar .contract-button[aria-expanded="true"]{
+  border-color:var(--accent);
+  background:rgba(186,216,198,.1);
+}
+.composer-bar .send{order:99!important;margin-left:0!important}
+@media(max-width:480px){
+  .composer-bar .contract-button{height:29px;min-width:36px;padding:0 7px}
+  .contract-entry input,.contract-entry button{height:36px}
+}
