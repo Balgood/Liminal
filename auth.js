@@ -26,15 +26,8 @@ api.ready=(async()=>{
   config=await response.json();
  }catch(error){throw new Error('Konfigurasi autentikasi tidak dapat dimuat.');}
  if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Konfigurasi Supabase belum tersedia.');
- if(window.supabase&&typeof window.supabase.createClient==='function'){
-  client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey);
-  const {data}=await client.auth.getSession();
-  await applySession(data.session);
-  client.auth.onAuthStateChange((_event,session)=>setTimeout(()=>applySession(session),0));
- }else{
-  const saved=savedSession();
-  if(saved?.access_token&&saved?.user){storeSession(saved);accountButton.textContent=saved.user.email?.split('@')[0]||'Account';accountButton.title=saved.user.email||'Signed in';}
- }
+ const saved=savedSession();
+ if(saved?.access_token&&saved?.user){storeSession(saved);accountButton.textContent=saved.user.email?.split('@')[0]||'Account';accountButton.title=saved.user.email||'Signed in';}
  return true;
 })().catch(error=>{console.error('Liminal auth initialization:',error);accountButton.title='Login belum siap';return false;});
 async function applySession(session){
