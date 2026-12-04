@@ -988,3 +988,33 @@ img.auth-logo{
     max-height:32px!important;flex-basis:32px!important;
   }
 }
+
+
+/* Refined login dialog motion */
+.auth-dialog{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .24s ease,visibility .24s ease;
+}
+.auth-dialog.is-open{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+.auth-dialog .auth-card{
+  opacity:0;
+  transform:translate3d(0,18px,0) scale(.985);
+  transition:opacity .28s cubic-bezier(.2,.7,.2,1),transform .34s cubic-bezier(.2,.7,.2,1);
+  will-change:opacity,transform;
+}
+.auth-dialog.is-open .auth-card{
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+}
+.auth-dialog .auth-close{transition:color .2s ease,transform .2s ease}
+.auth-dialog .auth-close:hover{color:var(--text);transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){
+  .auth-dialog,.auth-dialog .auth-card,.auth-dialog .auth-close{transition:none!important}
+  .auth-dialog .auth-card{transform:none!important}
+}
