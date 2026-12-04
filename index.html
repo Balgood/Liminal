@@ -29,7 +29,7 @@
 <div class="composer-shell"><div class="composer-glow"></div><div class="composer">
 <textarea id="prompt" rows="2" placeholder="Ask what you haven't asked yet…" aria-label="Message Liminal"></textarea>
 <div class="composer-bar">
-<button class="tool" id="attach" title="Attach a file">+ Attach</button>
+<button class="tool" id="attach" type="button" title="Attach files">＋ Attach</button><input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.ts,.jsx,.tsx,.py,.yaml,.yml,.xml,.log,.sql,.sh" multiple hidden><div class="attachment-list" id="attachmentList" aria-live="polite" hidden></div>
 <div class="model-picker" id="modelPicker">
 <select id="modelSelect" class="model-select-native" aria-label="Choose an AI model">
 <option value="Liminal Core">Liminal Core</option>
