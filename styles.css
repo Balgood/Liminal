@@ -1061,3 +1061,60 @@ img.auth-logo{
   }
   .nav-social svg{width:15px;height:15px;flex-basis:15px}
 }
+
+
+/* Official X profile avatars — compact, aligned social navigation */
+.nav a.nav-social{
+  gap:8px;
+  min-height:34px;
+  padding:4px 0;
+  color:var(--text);
+  font-size:11px;
+  letter-spacing:-.015em;
+}
+.nav a.nav-social img{
+  display:block;
+  width:25px;
+  height:25px;
+  flex:0 0 25px;
+  border-radius:50%;
+  object-fit:cover;
+  background:var(--surface-2);
+  border:1px solid rgba(186,216,198,.24);
+  box-shadow:0 0 0 2px rgba(186,216,198,.045);
+  transition:transform .2s ease,border-color .2s ease;
+}
+.nav a.nav-social:hover img{
+  transform:scale(1.08);
+  border-color:var(--accent);
+}
+.nav a.nav-social:hover{color:var(--accent)}
+.nav-social-label{
+  padding-left:14px;
+  margin-left:0;
+  font-size:9px;
+  letter-spacing:.17em;
+}
+.footer-links a:last-child{
+  color:#87978e;
+  font-size:9px;
+}
+@media(max-width:760px){
+  .nav-social-label{
+    margin-top:4px;
+    padding:13px 0 2px;
+    font-size:9px;
+  }
+  .nav a.nav-social{
+    width:100%;
+    min-height:42px;
+    gap:11px;
+    padding:4px 0;
+    font-size:12px;
+  }
+  .nav a.nav-social img{
+    width:30px;
+    height:30px;
+    flex-basis:30px;
+  }
+}
