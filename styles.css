@@ -1436,3 +1436,16 @@ img.auth-logo{
 @media(max-width:760px){
   .footer-x{align-self:flex-end;margin-left:0;margin-top:2px}
 }
+
+/* Vice City-inspired homepage background */
+.vice-city-ambient{
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(128,94,202,.16),transparent 35%),
+    radial-gradient(ellipse at 88% 80%,rgba(54,145,139,.12),transparent 32%),
+    linear-gradient(180deg,rgba(8,9,13,.48),rgba(8,9,13,.28) 48%,rgba(8,9,13,.68)),
+    url('/vice-city-background.webp') center center / cover no-repeat;
+  background-attachment:fixed;
+}
+@media(max-width:760px){
+  .vice-city-ambient{background-position:center center;background-attachment:scroll}
+}
