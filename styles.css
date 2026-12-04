@@ -368,3 +368,35 @@ h1{text-shadow:0 12px 70px rgba(157,132,218,.13)}
   .composer-bar .toggle{font-size:9px;gap:5px}
   .composer-bar .send{width:32px;height:32px}
 }
+
+
+/* Stack AI model picker directly beneath Attach */
+.composer-bar{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;
+  grid-template-areas:
+    "attach . ."
+    "model model ."
+    "private temporary send";
+  align-items:center;
+}
+.composer-bar #attach{grid-area:attach}
+.composer-bar .model-select-wrap{
+  grid-area:model;
+  width:min(230px,100%);
+  min-width:0;
+  justify-self:start;
+}
+.composer-bar .toggle:nth-of-type(1){grid-area:private}
+.composer-bar .toggle:nth-of-type(2){grid-area:temporary}
+.composer-bar .send{grid-area:send;justify-self:end}
+@media(max-width:480px){
+  .composer-bar{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;
+    grid-template-areas:
+      "attach . ."
+      "model model ."
+      "private temporary send";
+    row-gap:8px;
+  }
+  .composer-bar .model-select-wrap{width:min(220px,100%);height:34px}
+}
