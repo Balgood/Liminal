@@ -4,6 +4,7 @@ let conversationLayout=false;
 function placeComposerAfterChat(){if(!conversationLayout){composerShell.parentNode.insertBefore(output,composerShell);composerShell.closest('.hero').classList.add('conversation-active');conversationLayout=true;}}
 let model='Liminal Core',toastTimer,isBusy=false;
 const history=[];
+let activeConversationId=null;
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
 function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||!prompt.value.trim()}
 prompt.addEventListener('input',resize);
@@ -14,6 +15,7 @@ async function submit(text=prompt.value){
   output.classList.add('visible');
   addMessage(text,'user');
   history.push({role:'user',content:text});
+  await window.LiminalAuth?.saveMessage('user',text,model);
   prompt.value='';resize();isBusy=true;resize();
   const assistantRow=addMessage('','assistant');
   const bubble=assistantRow.querySelector('.bubble');
@@ -21,7 +23,7 @@ async function submit(text=prompt.value){
   try{
     const response=await fetch('/api/chat',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json',...(window.LiminalAuth?.accessToken?{Authorization:'Bearer '+window.LiminalAuth.accessToken}:{})},
       body:JSON.stringify({model,messages:history.slice(-20)})
     });
     if(!response.ok){
@@ -51,6 +53,7 @@ async function submit(text=prompt.value){
     }
     if(!answer)throw new Error('Liminal belum mengirim jawaban. Silakan coba lagi.');
     history.push({role:'assistant',content:answer});
+    await window.LiminalAuth?.saveMessage('assistant',answer,model);
   }catch(error){
     assistantRow.remove();
     history.pop();
@@ -71,3 +74,10 @@ modelSelect.addEventListener('change',()=>{
 });
 $('#attach').addEventListener('click',()=>notify('File uploads will be enabled in a later step.'));
 resize();
+
+window.addEventListener('liminal:open-conversation',async event=>{
+ const id=event.detail?.id;if(!id)return;
+ try{const messages=await window.LiminalAuth.getMessages(id);history.splice(0,history.length,...messages.map(x=>({role:x.role,content:x.content})));output.innerHTML='';messages.forEach(x=>addMessage(x.content,x.role==='user'?'user':'assistant'));output.classList.add('visible');if(!conversationLayout)placeComposerAfterChat();composerShell.scrollIntoView({block:'end',behavior:'smooth'});}
+ catch(error){notify(error.message||'Could not open conversation.');}
+});
+window.addEventListener('liminal:new-conversation',()=>{history.length=0;output.innerHTML='';output.classList.remove('visible');activeConversationId=null;if(conversationLayout){composerShell.parentNode.insertBefore(composerShell,output);composerShell.closest('.hero').classList.remove('conversation-active');conversationLayout=false;}prompt.focus();});
