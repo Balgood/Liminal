@@ -323,3 +323,48 @@ h1{text-shadow:0 12px 70px rgba(157,132,218,.13)}
   .tool{height:30px;font-size:10px}
   .send{width:32px;height:32px}
 }
+
+
+/* Stable composer controls: send action stays anchored on the right */
+.composer-bar{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:
+    "attach model spacer"
+    "private temporary send";
+  align-items:center;
+  column-gap:9px;
+  row-gap:10px;
+}
+.composer-bar #attach{grid-area:attach;justify-self:start}
+.composer-bar .model-select-wrap{
+  grid-area:model;
+  justify-self:start;
+  min-width:190px;
+  max-width:100%;
+}
+.composer-bar .tool-spacer{display:none}
+.composer-bar .toggle:nth-of-type(1){grid-area:private;justify-self:start}
+.composer-bar .toggle:nth-of-type(2){grid-area:temporary;justify-self:start}
+.composer-bar .send{
+  grid-area:send;
+  justify-self:end;
+  align-self:center;
+  margin:0;
+  flex:none;
+}
+@media(max-width:480px){
+  .composer-bar{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;
+    column-gap:7px;
+    row-gap:9px;
+  }
+  .composer-bar .model-select-wrap{
+    width:100%;
+    min-width:0;
+    height:34px;
+  }
+  .composer-bar .model-select{font-size:10px;padding-left:9px;padding-right:25px}
+  .composer-bar .toggle{font-size:9px;gap:5px}
+  .composer-bar .send{width:32px;height:32px}
+}
