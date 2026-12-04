@@ -168,3 +168,30 @@ window.addEventListener('liminal:open-conversation',async event=>{
  catch(error){notify(error.message||'Could not open conversation.');}
 });
 window.addEventListener('liminal:new-conversation',()=>{resetChatView();prompt.focus();});
+
+
+// Montra × FOMO ecosystem research entry points
+function prepareResearchPrompt(message){
+  prompt.value=message;
+  resize();
+  prompt.focus();
+  composerShell.scrollIntoView({block:'center',behavior:'smooth'});
+}
+document.querySelectorAll('.research-prompt').forEach(button=>{
+  button.addEventListener('click',()=>{
+    prepareResearchPrompt(button.dataset.research||'Help me organize my Elysium ecosystem research.');
+  });
+});
+const tokenResearchInput=$('#tokenResearch');
+$('#researchToken').addEventListener('click',()=>{
+  const address=tokenResearchInput.value.trim();
+  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+    notify('Enter a valid 0x Elysium contract address.');
+    tokenResearchInput.focus();
+    return;
+  }
+  prepareResearchPrompt('I want to research this Elysium token contract: '+address+'. Help me prepare a Montra due-diligence report. Do not claim live price, liquidity, volume, holder, launch, or trader data unless I provide verifiable current source data. First identify the evidence needed: token metadata, verified Montra pool and hook, current liquidity, trading volume, holder concentration, contract permissions, and relevant FOMO social observations. Clearly separate facts, risks, and unknowns, and ask me for source data you cannot access.');
+});
+tokenResearchInput.addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();$('#researchToken').click();}
+});
