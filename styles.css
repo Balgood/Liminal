@@ -514,3 +514,66 @@ h1{text-shadow:0 12px 70px rgba(157,132,218,.13)}
   .composer-bar .model-select-wrap{width:min(220px,100%);height:34px}
   .composer-bar .toggle{font-size:9px}
 }
+
+
+/* Compact composer controls: reduce vertical footprint without changing order */
+.composer{padding:13px 15px 10px}
+.composer textarea{min-height:62px;padding-bottom:10px}
+.composer-bar{
+  padding-top:7px;
+  row-gap:4px;
+  column-gap:8px;
+}
+.composer-bar #attach{
+  min-height:27px;
+  height:27px;
+  padding:0 8px;
+  font-size:10px;
+  border-radius:8px;
+}
+.composer-bar .model-select-wrap{
+  height:29px;
+  width:min(205px,100%);
+  border-radius:8px;
+}
+.composer-bar .model-select{
+  font-size:10px;
+  padding-left:9px;
+}
+.composer-bar .model-chevron{right:9px;font-size:15px}
+.composer-bar .toggle{
+  min-height:25px;
+  font-size:9px;
+  gap:5px;
+}
+.composer-bar .switch{width:24px;height:13px}
+.composer-bar .switch:after{width:9px;height:9px;top:2px;left:2px}
+.composer-bar .toggle input:checked+.switch:after{left:13px}
+.composer-bar .send{width:29px;height:29px;border-radius:9px;font-size:17px}
+.composer-caption{margin-top:8px}
+@media(max-width:760px){
+  .composer{padding:11px 11px 9px}
+  .composer textarea{min-height:58px}
+  .composer-bar{padding-top:6px;row-gap:4px;column-gap:6px}
+  .composer-bar #attach{height:26px;min-height:26px}
+  .composer-bar .model-select-wrap{height:28px;width:min(195px,100%)}
+  .composer-bar .send{width:29px;height:29px}
+}
+@media(max-width:480px){
+  .composer-bar{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 31px;
+    grid-template-areas:
+      "attach . ."
+      "model model ."
+      "private temporary send";
+    row-gap:4px;
+    column-gap:5px;
+  }
+  .composer-bar .model-select-wrap{width:min(190px,100%);height:27px}
+  .composer-bar .model-select{font-size:10px}
+  .composer-bar .toggle{font-size:8px;gap:4px}
+  .composer-bar .switch{width:22px;height:12px}
+  .composer-bar .switch:after{width:8px;height:8px;top:2px;left:2px}
+  .composer-bar .toggle input:checked+.switch:after{left:12px}
+  .composer-bar .send{width:28px;height:28px}
+}
