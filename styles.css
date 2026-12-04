@@ -1018,3 +1018,46 @@ img.auth-logo{
   .auth-dialog,.auth-dialog .auth-card,.auth-dialog .auth-close{transition:none!important}
   .auth-dialog .auth-card{transform:none!important}
 }
+
+
+/* Official social accounts in the main navigation */
+.nav-social-label{
+  color:var(--muted);
+  font-size:9px;
+  font-weight:650;
+  letter-spacing:.16em;
+  margin-left:2px;
+  padding-left:18px;
+  border-left:1px solid var(--line);
+}
+.nav a.nav-social{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted);
+  font-size:11px;
+  transition:color .2s ease,opacity .2s ease;
+}
+.nav a.nav-social:hover{color:var(--accent)}
+.nav-social svg{
+  display:block;
+  width:13px;
+  height:13px;
+  flex:0 0 13px;
+  fill:currentColor;
+}
+@media(max-width:760px){
+  .nav-social-label{
+    width:100%;
+    margin:3px 0 0;
+    padding:12px 0 0;
+    border-left:0;
+    border-top:1px solid var(--line);
+  }
+  .nav a.nav-social{
+    min-height:30px;
+    font-size:12px;
+    gap:9px;
+  }
+  .nav-social svg{width:15px;height:15px;flex-basis:15px}
+}
