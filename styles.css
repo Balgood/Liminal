@@ -1161,3 +1161,8 @@ img.auth-logo{
 .attachment-remove:hover{background:rgba(255,255,255,.08);color:var(--text)}
 .composer-bar #attach{border:1px solid var(--line);background:var(--surface-2);color:var(--text)}
 .composer-bar #attach:hover{border-color:rgba(186,216,198,.5);background:#202a2a}
+
+/* Clear visual feedback for temporary conversations */
+.composer-bar .toggle:has(#temporaryMode:checked){color:var(--accent)}
+.composer-bar .toggle:has(#temporaryMode:checked) .switch{background:var(--accent)}
+.composer-bar .toggle:has(#temporaryMode:checked) .switch:after{background:var(--bg)}
