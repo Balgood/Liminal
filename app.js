@@ -5,17 +5,27 @@ function placeComposerAfterChat(){if(!conversationLayout){composerShell.parentNo
 let model='Liminal Core',toastTimer,isBusy=false;
 const history=[];
 let activeConversationId=null;
+const fileInput=$('#fileInput'),attachmentList=$('#attachmentList');
+let attachments=[];
+const allowedExtensions=new Set(['txt','md','csv','json','html','css','js','ts','jsx','tsx','py','yaml','yml','xml','log','sql','sh']);
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
-function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||!prompt.value.trim()}
+function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||(!prompt.value.trim()&&!attachments.length)}
 prompt.addEventListener('input',resize);
 function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';if(who==='user'){mark.textContent='L';}else{const logo=document.createElement('img');logo.src='https://iili.io/oo2jPsI.png';logo.alt='Liminal';logo.className='message-logo';mark.append(logo);}const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
 async function submit(text=prompt.value){
-  text=text.trim();if(!text||isBusy)return;
+  const selectedFiles=attachments.slice();
+  text=text.trim();
+  if((!text&&!selectedFiles.length)||isBusy)return;
+  const visibleText=text||'Please review the attached file(s).';
+  const fileContext=selectedFiles.map(file=>'\n\n--- Attached file: '+file.name+' ---\n'+file.content).join('');
+  const messageContent=visibleText+fileContext;
+  const displayText=visibleText+(selectedFiles.length?'\n\nAttached: '+selectedFiles.map(file=>file.name).join(', '):'');
   placeComposerAfterChat();
   output.classList.add('visible');
-  addMessage(text,'user');
-  history.push({role:'user',content:text});
-  await window.LiminalAuth?.saveMessage('user',text,model);
+  addMessage(displayText,'user');
+  history.push({role:'user',content:messageContent});
+  attachments=[];renderAttachments();
+  await window.LiminalAuth?.saveMessage('user',messageContent,model);
   prompt.value='';resize();isBusy=true;resize();
   const assistantRow=addMessage('','assistant');
   const bubble=assistantRow.querySelector('.bubble');
@@ -98,7 +108,40 @@ modelPickerOptions.querySelectorAll('[data-model]').forEach(option=>{
 });
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modelPickerOptions.hidden)closeModelPicker();});
 
-$('#attach').addEventListener('click',()=>notify('File uploads will be enabled in a later step.'));
+$('#attach').addEventListener('click',()=>fileInput.click());
+function renderAttachments(){
+  attachmentList.innerHTML='';
+  attachments.forEach((file,index)=>{
+    const chip=document.createElement('div');chip.className='attachment-chip';
+    const info=document.createElement('span');info.className='attachment-info';
+    const name=document.createElement('strong');name.textContent=file.name;
+    const size=document.createElement('small');size.textContent=(file.size/1024).toFixed(1)+' KB';
+    info.append(name,size);
+    const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='×';remove.setAttribute('aria-label','Remove '+file.name);
+    remove.addEventListener('click',()=>{attachments.splice(index,1);renderAttachments();resize();});
+    chip.append(info,remove);attachmentList.append(chip);
+  });
+  attachmentList.hidden=attachments.length===0;
+}
+fileInput.addEventListener('change',async()=>{
+  const incoming=Array.from(fileInput.files||[]);fileInput.value='';
+  for(const file of incoming){
+    const extension=file.name.includes('.')?file.name.split('.').pop().toLowerCase():'';
+    if(!allowedExtensions.has(extension)){notify('Unsupported file type: '+file.name);continue;}
+    if(attachments.length>=5){notify('You can attach up to 5 files.');break;}
+    if(file.size>100*1024){notify(file.name+' is larger than the 100 KB limit.');continue;}
+    if(attachments.some(item=>item.name===file.name)){notify(file.name+' is already attached.');continue;}
+    try{
+      const content=await file.text();
+      const currentLength=attachments.reduce((total,item)=>total+item.content.length,0);
+      const remaining=8000-currentLength;
+      if(remaining<=0){notify('The attachment text limit has been reached.');break;}
+      attachments.push({name:file.name,size:file.size,content:content.slice(0,remaining)});
+      if(content.length>remaining)notify(file.name+' was shortened to fit the attachment limit.');
+    }catch{notify('Could not read '+file.name+'.');}
+  }
+  renderAttachments();resize();
+});
 resize();
 
 window.addEventListener('liminal:open-conversation',async event=>{
