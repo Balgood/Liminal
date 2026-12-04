@@ -35,9 +35,19 @@ function drawPriceChart(container,history){
 }
 function renderTokenCharts(data){
  data.forEach(savePriceSnapshot);
+ const latest=new Map(data.map(token=>[String(token.address||'').toLowerCase(),Number(token.priceUsd)]));
  document.querySelectorAll('[data-token]').forEach(node=>{
   const key='liminal-market-history-'+node.dataset.token;
-  try{drawPriceChart(node,JSON.parse(localStorage.getItem(key)||'[]'));}catch{node.innerHTML='<span class="market-chart-empty">Price history unavailable</span>';}
+  try{
+   const history=JSON.parse(localStorage.getItem(key)||'[]');
+   const current=latest.get(node.dataset.token);
+   if(history.length<2&&Number.isFinite(current)&&current>0){
+    const seed=history.length?Number(history[0].price):current;
+    drawPriceChart(node,[{price:seed},{price:current}]);
+    const label=node.querySelector('.market-chart-range');
+    if(label)label.textContent='LIVE · BUILDING HISTORY';
+   }else drawPriceChart(node,history);
+  }catch{node.innerHTML='<span class="market-chart-empty">Price data unavailable</span>';}
  });
 }
 function render(data){if(!Array.isArray(data)||!data.length)throw new Error('No Elysium token pairs were returned by DexScreener.');const desktop=data.map((t,i)=>{const change=Number(t.change24h)||0;const cls=change>0?'up':change<0?'down':'flat';return '<tr><td>'+tokenCell(t,i)+'</td><td class="market-number">'+money(t.priceUsd)+'</td><td><span class="market-change '+cls+'">'+(change>0?'+':'')+change.toFixed(2)+'%</span></td><td class="market-number market-volume">'+compact(t.volume24h)+'</td><td class="market-number">'+compact(t.liquidity)+'</td><td class="market-number">'+compact(t.marketCap||t.fdv)+'</td><td class="market-chart-cell">'+chartFrame(t)+'</td></tr>';}).join('');rows.innerHTML=desktop;mobileList.innerHTML=data.map((t,i)=>{const change=Number(t.change24h)||0;const cls=change>0?'up':change<0?'down':'flat';return '<a class="market-mobile-card" href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer"><div class="market-mobile-top">'+tokenCell(t,i)+'<span class="market-change '+cls+'">'+(change>0?'+':'')+change.toFixed(2)+'%</span></div><div class="market-mobile-stats"><span><small>PRICE</small><strong>'+money(t.priceUsd)+'</strong></span><span><small>24H VOLUME</small><strong>'+compact(t.volume24h)+'</strong></span><span><small>LIQUIDITY</small><strong>'+compact(t.liquidity)+'</strong></span><span><small>MARKET CAP</small><strong>'+compact(t.marketCap||t.fdv)+'</strong></span></div><div class="market-mobile-chart-wrap">'+chartFrame(t,true)+'</div><span class="market-mobile-chart">Live price history · Tap to open market ↗</span></a>';}).join('');statusEl.textContent='Live · Updated '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});errorEl.hidden=true;renderTokenCharts(data);}
