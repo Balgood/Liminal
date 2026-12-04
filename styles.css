@@ -863,3 +863,13 @@ h1{font-family:var(--font-display)!important;font-weight:400;font-size:clamp(64p
   .composer-bar .toggle{font-size:10px}.composer-bar .send{width:34px;height:34px}
 }
 @media(prefers-reduced-motion:reduce){.hero-intro,.composer-shell,.message{animation:none!important}}
+
+
+/* Lightweight CSS-only hero motion: no React runtime or JavaScript bundle */
+.orbit-outer{animation:liminal-orbit-spin 34s linear infinite}
+.orbit-inner{animation:liminal-orbit-reverse 26s linear infinite}
+.orbit-core{animation:liminal-core-breathe 7s ease-in-out infinite}
+@keyframes liminal-orbit-spin{to{transform:rotate(360deg)}}
+@keyframes liminal-orbit-reverse{to{transform:rotate(-360deg)}}
+@keyframes liminal-core-breathe{0%,100%{transform:rotate(45deg) scale(.94)}50%{transform:rotate(45deg) scale(1.045)}}
+@media(prefers-reduced-motion:reduce){.orbit-outer,.orbit-inner,.orbit-core{animation:none!important}}
