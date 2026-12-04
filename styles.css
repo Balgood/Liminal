@@ -1149,3 +1149,15 @@ img.auth-logo{
   .composer-bar .model-picker-trigger{width:100%}
   .model-picker-options{width:100%;max-width:100%}
 }
+
+/* File attachments inside the composer */
+.attachment-list{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 10px}
+.attachment-list[hidden]{display:none}
+.attachment-chip{display:flex;align-items:center;gap:9px;max-width:100%;padding:7px 9px 7px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text)}
+.attachment-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.attachment-info strong{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}
+.attachment-info small{color:var(--muted);font-size:9px}
+.attachment-remove{width:20px;height:20px;flex:0 0 20px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:16px;line-height:1}
+.attachment-remove:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.composer-bar #attach{border:1px solid var(--line);background:var(--surface-2);color:var(--text)}
+.composer-bar #attach:hover{border-color:rgba(186,216,198,.5);background:#202a2a}
