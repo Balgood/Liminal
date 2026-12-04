@@ -57,8 +57,8 @@ async function submit(text=prompt.value){
   }catch(error){
     assistantRow.remove();
     history.pop();
-    addMessage(error.message||'Terjadi kesalahan saat menghubungi AI.','assistant');
-    notify(error.message||'Koneksi AI bermasalah.');
+    addMessage(error.message||'An error occurred while contacting the AI service.','assistant');
+    notify(error.message||'The AI connection encountered a problem.');
   }finally{
     isBusy=false;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
   }
@@ -70,7 +70,7 @@ $$('#siteNav a').forEach(link=>link.addEventListener('click',()=>{$('#siteNav').
 const modelSelect=$('#modelSelect');
 modelSelect.addEventListener('change',()=>{
   model=modelSelect.value;
-  notify(model+' dipilih');
+  notify(model+' selected');
 });
 $('#attach').addEventListener('click',()=>notify('File uploads will be enabled in a later step.'));
 resize();
