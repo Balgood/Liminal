@@ -160,6 +160,8 @@ fileInput.addEventListener('change',async()=>{
   renderAttachments();resize();
 });
 resize();
+const initialPrompt=new URLSearchParams(location.search).get('prompt');
+if(initialPrompt){prompt.value=initialPrompt;resize();history.length=0;}
 
 window.addEventListener('liminal:open-conversation',async event=>{
  const id=event.detail?.id;if(!id)return;
