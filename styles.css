@@ -680,3 +680,32 @@ h1,h2,h3,h4,h5,h6{
 .nav,.btn,.tool,.toggle,.model-chip{font-weight:500}
 .composer textarea,.bubble{font-weight:400;letter-spacing:-.01em}
 .composer-bar .model-select{font-family:var(--font-ui)!important;font-weight:600}
+
+
+/* MournVeil Basic — signature display typography */
+@font-face{
+  font-family:'MournVeil Basic';
+  src:url('/MournVeilBasic.woff2') format('woff2');
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+.brand-name,
+h1,
+.section h2,
+.manifesto h2{
+  font-family:'MournVeil Basic',var(--font-ui),sans-serif!important;
+  font-weight:400;
+  letter-spacing:.015em;
+}
+.brand-name{
+  font-size:18px;
+  letter-spacing:.08em;
+}
+h1{
+  line-height:1.16;
+  letter-spacing:.005em;
+}
+.section h2,.manifesto h2{
+  letter-spacing:.01em;
+}
