@@ -883,3 +883,12 @@ h1{font-family:var(--font-display)!important;font-weight:400;font-size:clamp(64p
 .message.assistant .message-mark{overflow:hidden}
 .message-logo{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;transform:scale(1.65)}
 @media(max-width:480px){.brand-logo{width:32px;height:32px}.footer-brand .brand-logo{width:34px;height:34px}}
+
+
+/* Brand lockup refinement: make the supplied symbol and wordmark clearly visible */
+.topbar .brand{display:inline-flex;align-items:center;gap:13px;flex:0 0 auto}
+.topbar .brand-logo{width:48px;height:48px;min-width:48px;object-fit:contain;display:block}
+.topbar .brand-name,.footer-brand .brand-name{display:inline-block!important;visibility:visible!important;opacity:1!important;color:#edf0e9!important;font-family:var(--font-ui)!important;font-size:14px!important;font-weight:650!important;letter-spacing:.24em!important;line-height:1!important;white-space:nowrap}
+.footer-brand{display:inline-flex;align-items:center;gap:12px}
+.footer-brand .brand-logo{width:44px;height:44px;min-width:44px;object-fit:contain;display:block}
+@media(max-width:480px){.topbar .brand{gap:9px}.topbar .brand-logo{width:42px;height:42px;min-width:42px}.topbar .brand-name{font-size:12px!important;letter-spacing:.2em!important}.footer-brand .brand-logo{width:40px;height:40px;min-width:40px}.footer-brand .brand-name{font-size:12px!important}}
