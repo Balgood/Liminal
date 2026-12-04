@@ -72,6 +72,32 @@ modelSelect.addEventListener('change',()=>{
   model=modelSelect.value;
   notify(model+' selected');
 });
+const modelPicker=$('#modelPicker'),modelPickerTrigger=$('#modelPickerTrigger'),modelPickerOptions=$('#modelPickerOptions');
+const modelDescriptions={'Liminal Core':'General','Liminal Reason':'Reasoning','Liminal Swift':'Fast','Liminal Pro':'Analysis & code'};
+function closeModelPicker(){modelPicker.classList.remove('is-open');modelPickerTrigger.setAttribute('aria-expanded','false');modelPickerOptions.hidden=true;}
+modelPickerTrigger.addEventListener('click',()=>{
+  const open=modelPickerOptions.hidden;
+  modelPickerOptions.hidden=!open;
+  modelPicker.classList.toggle('is-open',open);
+  modelPickerTrigger.setAttribute('aria-expanded',String(open));
+});
+modelPickerOptions.querySelectorAll('[data-model]').forEach(option=>{
+  option.addEventListener('click',()=>{
+    const selected=option.dataset.model;
+    modelSelect.value=selected;
+    modelSelect.dispatchEvent(new Event('change',{bubbles:true}));
+    $('#modelPickerName').textContent=selected;
+    $('#modelPickerDescription').textContent=modelDescriptions[selected];
+    modelPickerOptions.querySelectorAll('[data-model]').forEach(item=>{
+      const active=item.dataset.model===selected;
+      item.classList.toggle('is-selected',active);
+      item.setAttribute('aria-pressed',String(active));
+    });
+    closeModelPicker();
+  });
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modelPickerOptions.hidden)closeModelPicker();});
+
 $('#attach').addEventListener('click',()=>notify('File uploads will be enabled in a later step.'));
 resize();
 
