@@ -944,3 +944,47 @@ h1{font-family:var(--font-display)!important;font-weight:400;font-size:clamp(64p
   .topbar .nav-right .btn-workspace{display:none!important}
   .topbar .nav-right .btn-account{padding:0 8px}
 }
+
+
+/* Hard bounds for every supplied logo instance */
+img.brand-logo{
+  display:block!important;
+  width:36px!important;
+  height:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  max-height:36px!important;
+  flex:0 0 36px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+img.hero-logo{
+  display:block!important;
+  width:84px!important;
+  height:84px!important;
+  min-width:84px!important;
+  max-width:84px!important;
+  max-height:84px!important;
+  object-fit:contain!important;
+}
+img.auth-logo{
+  display:block!important;
+  width:56px!important;
+  height:56px!important;
+  min-width:56px!important;
+  max-width:56px!important;
+  max-height:56px!important;
+  object-fit:contain!important;
+}
+.topbar .brand-logo,.footer-brand .brand-logo{
+  width:36px!important;height:36px!important;
+  min-width:36px!important;max-width:36px!important;
+  max-height:36px!important;flex-basis:36px!important;
+}
+@media(max-width:760px){
+  .topbar .brand-logo,.footer-brand .brand-logo{
+    width:32px!important;height:32px!important;
+    min-width:32px!important;max-width:32px!important;
+    max-height:32px!important;flex-basis:32px!important;
+  }
+}
