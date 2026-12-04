@@ -1,5 +1,5 @@
 @import url('https://cdn.jsdelivr.net/npm/monaspace-font@0.0.2/krypton.css');
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&display=swap');
 :root{color-scheme:dark;--bg:#08090d;--surface:#101219;--surface-2:#151821;--line:rgba(255,255,255,.09);--muted:#858b9a;--text:#f4f4f8;--violet:#c1aaff;--mint:#9ce9df;--max:1120px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}button,a,textarea{font:inherit}button{color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 18%,rgba(128,94,202,.14),transparent 35%),radial-gradient(ellipse at 88% 80%,rgba(54,145,139,.09),transparent 32%),#08090d}.ambient:before{content:"";position:absolute;width:500px;height:500px;top:-380px;left:calc(50% - 250px);border-radius:50%;background:#8869d7;filter:blur(110px);opacity:.16}
 .wrap{width:min(var(--max),calc(100% - 48px));margin:auto}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.055);position:relative;z-index:5}.brand{display:flex;align-items:center;gap:11px}.mark{width:29px;height:29px;position:relative;display:grid;place-items:center}.mark:before,.mark:after{content:"";position:absolute;border:1.5px solid #c7b6ff;border-radius:8px;width:17px;height:17px;transform:rotate(45deg)}.mark:after{width:9px;height:9px;border-color:var(--mint);transform:rotate(-45deg)}.brand-name{font:800 16px Manrope,sans-serif;letter-spacing:.2em}.brand-beta{font:9px 'DM Mono',monospace;color:#858b9a;letter-spacing:.12em;margin-left:2px}.nav{display:flex;align-items:center;gap:29px;color:#a2a7b4;font-size:12px}.nav a{transition:color .2s}.nav a:hover{color:white}.nav-right{display:flex;align-items:center;gap:10px}.btn{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:10px;padding:10px 15px;font-size:11px;transition:.2s}.btn:hover{border-color:rgba(193,170,255,.45);background:rgba(193,170,255,.08)}.btn.primary{color:#11121a;background:linear-gradient(110deg,#c8b4ff,#9ce9df);border:0;font-weight:700}.btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.menu-toggle{display:none;background:none;border:0;font-size:21px;color:#d9dce6}
@@ -655,3 +655,28 @@ h1{text-shadow:0 12px 70px rgba(157,132,218,.13)}
   .composer-bar .model-select-wrap::before{left:10px;font-size:12px}
   .composer-bar .model-select{font-size:10px}
 }
+
+
+/* Montra-inspired typography system: clean, neutral, highly legible */
+:root{
+  --font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+html,body,button,input,select,textarea,option,
+h1,h2,h3,h4,h5,h6,p,a,label,small,strong,em,span,div,
+.nav,.brand-name,.eyebrow,.hero-copy,.composer-caption,
+.model-label,.model-chip,.message,.bubble,.footer,
+.tool,.toggle,.send,.btn{
+  font-family:var(--font-ui)!important;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+body{font-weight:400;letter-spacing:-.012em}
+h1,h2,h3,h4,h5,h6{
+  font-weight:600;
+  letter-spacing:-.045em;
+}
+.brand-name{font-weight:750;letter-spacing:.16em}
+.eyebrow,.model-label{font-weight:550;letter-spacing:.12em}
+.nav,.btn,.tool,.toggle,.model-chip{font-weight:500}
+.composer textarea,.bubble{font-weight:400;letter-spacing:-.01em}
+.composer-bar .model-select{font-family:var(--font-ui)!important;font-weight:600}
