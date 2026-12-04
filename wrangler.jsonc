@@ -3,6 +3,10 @@
   "name": "liminal",
   "keep_vars": true,
   "compatibility_date": "2026-12-03",
+  "vars": {
+    "SUPABASE_URL": "https://eaotsuaajqppelszlstg.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_ZltQWFoMnWOEzT_jRY1U5A_6UB8JCKw"
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
