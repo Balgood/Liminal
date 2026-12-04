@@ -74,6 +74,37 @@ async function submit(text=prompt.value){
     isBusy=false;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
   }
 }
+const contractButton=$('#contractButton'),contractEntry=$('#contractEntry'),contractAddressInput=$('#contractAddressInput');
+function closeContractEntry(){
+  contractEntry.hidden=true;
+  contractButton.setAttribute('aria-expanded','false');
+}
+contractButton.addEventListener('click',()=>{
+  const opening=contractEntry.hidden;
+  contractEntry.hidden=!opening;
+  contractButton.setAttribute('aria-expanded',String(opening));
+  if(opening)contractAddressInput.focus();
+  else contractAddressInput.value='';
+});
+function addContractAddress(){
+  const address=contractAddressInput.value.trim();
+  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+    notify('Enter a valid EVM contract address.');
+    contractAddressInput.focus();
+    return;
+  }
+  const instruction='Please research this contract address: '+address+'. Identify the network and token if verifiable, assess available contract and market evidence, and clearly distinguish verified facts from unknowns. Do not invent live price, liquidity, volume, holder, or trading data.';
+  prompt.value=prompt.value.trim()?prompt.value.trim()+'\\n\\n'+instruction:instruction;
+  resize();
+  closeContractEntry();
+  contractAddressInput.value='';
+  prompt.focus();
+}
+$('#addContractAddress').addEventListener('click',addContractAddress);
+contractAddressInput.addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();addContractAddress();}
+  if(event.key==='Escape'){closeContractEntry();}
+});
 send.addEventListener('click',()=>submit());
 prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit()}});
 $('#menuToggle').addEventListener('click',()=>{const nav=$('#siteNav');const open=nav.classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(open));});
