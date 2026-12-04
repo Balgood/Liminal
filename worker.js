@@ -16,6 +16,29 @@ export default {
     }
 
 
+    if (url.pathname === "/api/elysium-chart" && request.method === "GET") {
+      const pool = url.searchParams.get("pool") || "";
+      if (!/^0x[a-fA-F0-9]{40}$/.test(pool)) return json({ error: "A valid pool address is required." }, 400);
+      const cacheKey = new Request(new URL("/api/elysium-chart?pool=" + pool.toLowerCase(), url.origin).toString());
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch("https://api.geckoterminal.com/api/v2/networks/elysium/pools/" + pool + "/ohlcv/hour?aggregate=1&limit=48&currency=usd", {
+          headers: { "accept": "application/json;version=20230203" }
+        });
+        if (!upstream.ok) return json({ error: "Historical chart data is unavailable for this pool." }, upstream.status === 404 ? 404 : 502);
+        const payload = await upstream.json();
+        const candles = payload?.data?.attributes?.ohlcv_list;
+        if (!Array.isArray(candles) || !candles.length) return json({ error: "No historical price data is available yet." }, 404);
+        const response = json({ pool: pool.toLowerCase(), candles });
+        response.headers.set("cache-control", "public, max-age=55, s-maxage=55");
+        await caches.default.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "Unable to load historical chart data.", detail: String(error?.message || error).slice(0, 160) }, 502);
+      }
+    }
+
     if (url.pathname === "/api/elysium-market" && request.method === "GET") {
       const cacheKey = new Request(new URL("/api/elysium-market", url.origin).toString(), request);
       const cached = await caches.default.match(cacheKey);
