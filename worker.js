@@ -25,7 +25,7 @@ export default {
       const allowed = authPath === "signup" || authPath === "logout" || (authPath === "token" && url.searchParams.get("grant_type") === "password");
       if (!allowed) return json({ error: "Auth endpoint tidak diizinkan." }, 404);
 
-      const target = env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/" + authPath + url.search;
+      const target = (env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL) + "/auth/v1/" + authPath + url.search;
       const headers = new Headers({ "apikey": env.SUPABASE_ANON_KEY, "content-type": "application/json" });
       const authorization = request.headers.get("Authorization");
       if (authorization && authorization.startsWith("Bearer ")) headers.set("Authorization", authorization);
