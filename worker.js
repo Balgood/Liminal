@@ -39,7 +39,7 @@ export default {
           }
         });
       } catch (error) {
-        return json({ error: "Worker tidak dapat terhubung ke Supabase Auth.", detail: String(error?.message || error).slice(0, 240) }, 502);
+        return json({ error: "The Worker could not connect to Supabase Auth.", detail: String(error?.message || error).slice(0, 240) }, 502);
       }
     }
 
