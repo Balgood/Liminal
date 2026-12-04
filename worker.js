@@ -19,11 +19,11 @@ export default {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
-      if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Supabase belum dikonfigurasi." }, 503);
+      if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Supabase is not configured." }, 503);
 
       const authPath = url.pathname.slice("/api/auth/".length);
       const allowed = authPath === "signup" || authPath === "logout" || (authPath === "token" && url.searchParams.get("grant_type") === "password");
-      if (!allowed) return json({ error: "Auth endpoint tidak diizinkan." }, 404);
+      if (!allowed) return json({ error: "This authentication endpoint is not allowed." }, 404);
 
       const target = (env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL) + "/auth/v1/" + authPath + url.search;
       const headers = new Headers({ "apikey": env.SUPABASE_ANON_KEY, "content-type": "application/json" });
@@ -59,35 +59,35 @@ export default {
     const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
     if (env.CHAT_LIMITER) {
       const { success } = await env.CHAT_LIMITER.limit({ key: clientIp });
-      if (!success) return json({ error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." }, 429);
+      if (!success) return json({ error: "Too many requests. Please wait a moment and try again." }, 429);
     }
 
     if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
       const authorization = request.headers.get("Authorization") || "";
       const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-      if (!token) return json({ error: "Silakan masuk untuk menggunakan Liminal." }, 401);
+      if (!token) return json({ error: "Please sign in to use Liminal." }, 401);
       try {
         const authResponse = await fetch((env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL) + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
-        if (!authResponse.ok) return json({ error: "Sesi masuk tidak valid. Silakan masuk kembali." }, 401);
-      } catch { return json({ error: "Tidak dapat memverifikasi sesi akun." }, 503); }
+        if (!authResponse.ok) return json({ error: "Your session is invalid. Please sign in again." }, 401);
+      } catch { return json({ error: "Unable to verify your account session." }, 503); }
     }
 
     if (!env.AI) {
-      return json({ error: "Cloudflare Workers AI belum terhubung. Periksa binding AI pada Worker." }, 503);
+      return json({ error: "Cloudflare Workers AI is not connected. Check the AI binding in your Worker settings." }, 503);
     }
 
     const length = Number(request.headers.get("content-length") || 0);
-    if (length > 50000) return json({ error: "Pesan terlalu besar." }, 413);
+    if (length > 50000) return json({ error: "The message is too large." }, 413);
 
     let body;
     try {
       body = await request.json();
     } catch {
-      return json({ error: "Format permintaan tidak valid." }, 400);
+      return json({ error: "Invalid request format." }, 400);
     }
 
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 20) {
-      return json({ error: "Riwayat percakapan tidak valid." }, 400);
+      return json({ error: "Invalid conversation history." }, 400);
     }
 
     const messages = [
@@ -99,7 +99,7 @@ export default {
 
     for (const item of body.messages) {
       if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string" || !item.content.trim() || item.content.length > 12000) {
-        return json({ error: "Isi pesan tidak valid." }, 400);
+        return json({ error: "Invalid message content." }, 400);
       }
       messages.push({ role: item.role, content: item.content });
     }
@@ -128,7 +128,7 @@ export default {
       });
     } catch (error) {
       return json({
-        error: "Cloudflare Workers AI gagal memproses permintaan. Periksa kuota harian atau ketersediaan model.",
+        error: "Cloudflare Workers AI could not process the request. Check your daily quota or model availability.",
         detail: String(error?.message || error).slice(0, 400)
       }, 502);
     }
