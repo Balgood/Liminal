@@ -1216,3 +1216,15 @@ img.auth-logo{
  .ecosystem-input-row button{height:38px}
  .research-prompt{width:100%;justify-content:space-between}
 }
+
+/* Dedicated ecosystem page */
+.ecosystem-page{padding-top:70px;padding-bottom:70px;min-height:calc(100vh - 190px)}
+.ecosystem-page .ecosystem-heading{align-items:flex-start}
+.ecosystem-page .ecosystem-heading>div{max-width:720px}
+.ecosystem-page .ecosystem-heading .eyebrow{justify-content:flex-start}
+.ecosystem-page .ecosystem-heading h1{font:400 clamp(38px,5.4vw,62px)/1.02 'Instrument Serif',serif;letter-spacing:-.025em;max-width:none;text-align:left;margin:14px 0 12px}
+.ecosystem-page .ecosystem-heading p{max-width:620px;color:var(--muted);font-size:13px;line-height:1.8;margin:0}
+.ecosystem-page .ecosystem-grid{margin-top:30px}
+.ecosystem-page .ecosystem-card{min-height:290px}
+.ecosystem-page .ecosystem-card>p{min-height:88px}
+@media(max-width:760px){.ecosystem-page{padding-top:48px;padding-bottom:48px}.ecosystem-page .ecosystem-heading h1{font-size:43px}.ecosystem-page .ecosystem-card>p{min-height:0}.ecosystem-page .ecosystem-card{min-height:0}}
