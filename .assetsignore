@@ -1,4 +1,7 @@
 .git/
 .wrangler/
 node_modules/
+motion.jsx
+package.json
+package-lock.json
 .DS_Store

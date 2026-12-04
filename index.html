@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
 <meta name="description" content="Liminal — a private space for intelligence.">
 <meta property="og:title" content="Liminal — The private frontier of possibility"><meta property="og:description" content="A quieter space for intelligence. Bring your curiosity.">
-<title>Liminal — The private frontier of possibility</title>
+<title>Liminal — Make room for possibility</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='8' y='8' width='24' height='24' rx='8' transform='rotate(45 20 20)' fill='none' stroke='%23c1aaff' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='5' fill='none' stroke='%239ce9df' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -20,13 +20,16 @@
 <main>
 <section class="history-panel wrap" id="historyPanel" hidden><div class="history-heading"><span>YOUR WORKSPACE</span><button id="newChat" type="button">＋ New chat</button></div><div id="conversationList" class="conversation-list"></div></section>
 <section class="hero wrap" id="experience">
-<div class="eyebrow">A NEW SPACE FOR INTELLIGENCE</div>
-<h1>The private frontier<br><span class="gradient">of possibility.</span></h1>
-<p class="hero-copy">Every idea deserves room to become something more.<br>Think clearly. Explore freely. Make the next move.</p>
+<div class="hero-intro">
+<div id="motion-mark" class="motion-mark" aria-hidden="true"></div>
+<div class="eyebrow"><span class="eyebrow-dot"></span> A SPACE FOR WHAT'S NEXT</div>
+<h1>Make room for<br><span class="gradient">possibility.</span></h1>
+<p class="hero-copy">A quieter space to think, create, and explore.<br>Bring your curiosity; see where it takes you.</p>
+</div>
 <div class="composer-shell"><div class="composer-glow"></div><div class="composer">
 <textarea id="prompt" rows="2" placeholder="Ask what you haven't asked yet…" aria-label="Message Liminal"></textarea>
 <div class="composer-bar">
-<button class="tool" id="attach" title="Attach a file">＋ Attach</button>
+<button class="tool" id="attach" title="Attach a file">+ Attach</button>
 <label class="model-select-wrap" aria-label="Pilih model AI">
 <select id="modelSelect" class="model-select">
 <option value="Liminal Core">Liminal Core · General</option>
@@ -55,5 +58,5 @@
 <button class="auth-submit" id="authSubmit" type="submit">Sign in <span>↗</span></button>
 <button class="auth-switch" id="authSwitch" type="button">New to Liminal? Create an account</button><div class="auth-feedback" id="authFeedback" role="status"></div>
 </form></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js" defer></script><script src="app.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js" defer></script><script src="app.js" defer></script><script src="motion.bundle.js" defer></script>
 </body></html>
