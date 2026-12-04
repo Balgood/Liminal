@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "liminal",
+  "keep_vars": true,
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": ".",
