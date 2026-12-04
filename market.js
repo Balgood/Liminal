@@ -23,15 +23,22 @@ function savePriceSnapshot(token){
   }
  }catch{}
 }
-function drawPriceChart(container,history){
- const points=history.map(p=>Number(p.price)).filter(v=>Number.isFinite(v)&&v>0);
- if(points.length<2){container.innerHTML='<span class="market-chart-empty">Collecting live price history…</span>';return;}
- const width=320,height=150,pad=8,min=Math.min(...points),max=Math.max(...points),range=max-min||Math.max(max*.01,1e-12);
- const coords=points.map((v,i)=>[pad+i/(points.length-1)*(width-pad*2),height-pad-(v-min)/range*(height-pad*2)]);
- const line=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
- const area=line+' L'+coords[coords.length-1][0].toFixed(1)+','+(height-pad)+' L'+coords[0][0].toFixed(1)+','+(height-pad)+' Z';
- const rising=points[points.length-1]>=points[0],color=rising?'#62e7cd':'#ff79c7';
- container.innerHTML='<svg class="market-price-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Live token price history"><path d="'+area+'" fill="'+color+'" fill-opacity=".12"/><path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="market-chart-range">LIVE</span>';
+function drawCandlestickChart(container,history){
+ const prices=history.map(p=>({time:Number(p.time)||0,price:Number(p.price)})).filter(p=>p.time>0&&Number.isFinite(p.price)&&p.price>0);
+ if(!prices.length){container.innerHTML='<span class="market-chart-empty">Waiting for live prices…</span>';return;}
+ const candles=prices.map((point,i)=>{
+  const previous=i?prices[i-1].price:point.price;
+  return {open:previous,close:point.price,high:Math.max(previous,point.price),low:Math.min(previous,point.price)};
+ });
+ const width=320,height=150,pad=12,values=candles.flatMap(c=>[c.high,c.low]),min=Math.min(...values),max=Math.max(...values),range=max-min||Math.max(max*.002,1e-12);
+ const y=value=>height-pad-(value-min)/range*(height-pad*2);
+ const slot=(width-pad*2)/candles.length,bodyWidth=Math.max(3,Math.min(10,slot*.58));
+ const shapes=candles.map((c,i)=>{
+  const x=pad+i*slot+slot/2,up=c.close>=c.open,color=up?'#62e7cd':'#ff79c7';
+  const top=y(Math.max(c.open,c.close)),bottom=y(Math.min(c.open,c.close)),bodyHeight=Math.max(1.5,bottom-top);
+  return '<line x1="'+x.toFixed(1)+'" y1="'+y(c.high).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+y(c.low).toFixed(1)+'" stroke="'+color+'" stroke-width="1.5"/><rect x="'+(x-bodyWidth/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bodyWidth.toFixed(1)+'" height="'+bodyHeight.toFixed(1)+'" rx="1" fill="'+color+'"/>';
+ }).join('');
+ container.innerHTML='<svg class="market-price-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Live sampled candlestick chart">'+shapes+'</svg><span class="market-chart-range">LIVE · SAMPLED</span>';
 }
 function renderTokenCharts(data){
  data.forEach(savePriceSnapshot);
@@ -43,10 +50,10 @@ function renderTokenCharts(data){
    const current=latest.get(node.dataset.token);
    if(history.length<2&&Number.isFinite(current)&&current>0){
     const seed=history.length?Number(history[0].price):current;
-    drawPriceChart(node,[{price:seed},{price:current}]);
+    drawCandlestickChart(node,history.length?history:[{time:Date.now()-45000,price:seed},{time:Date.now(),price:current}]);
     const label=node.querySelector('.market-chart-range');
     if(label)label.textContent='LIVE · BUILDING HISTORY';
-   }else drawPriceChart(node,history);
+   }else drawCandlestickChart(node,history);
   }catch{node.innerHTML='<span class="market-chart-empty">Price data unavailable</span>';}
  });
 }
