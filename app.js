@@ -94,7 +94,7 @@ function addContractAddress(){
     return;
   }
   const instruction='Please research this contract address: '+address+'. Identify the network and token if verifiable, assess available contract and market evidence, and clearly distinguish verified facts from unknowns. Do not invent live price, liquidity, volume, holder, or trading data.';
-  prompt.value=prompt.value.trim()?prompt.value.trim()+'\\n\\n'+instruction:instruction;
+  prompt.value=prompt.value.trim()?prompt.value.trim()+'\n\n'+instruction:instruction;
   resize();
   closeContractEntry();
   contractAddressInput.value='';
