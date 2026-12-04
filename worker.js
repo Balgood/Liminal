@@ -7,6 +7,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/api/config" && request.method === "GET") {
+      return json({ supabaseUrl: env.SUPABASE_URL || "", supabaseAnonKey: env.SUPABASE_ANON_KEY || "" });
+    }
+
     if (url.pathname === "/api/health" && request.method === "GET") {
       return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
     }
@@ -28,6 +32,16 @@ export default {
     if (env.CHAT_LIMITER) {
       const { success } = await env.CHAT_LIMITER.limit({ key: clientIp });
       if (!success) return json({ error: "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi." }, 429);
+    }
+
+    if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
+      const authorization = request.headers.get("Authorization") || "";
+      const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+      if (!token) return json({ error: "Silakan masuk untuk menggunakan Liminal." }, 401);
+      try {
+        const authResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
+        if (!authResponse.ok) return json({ error: "Sesi masuk tidak valid. Silakan masuk kembali." }, 401);
+      } catch { return json({ error: "Tidak dapat memverifikasi sesi akun." }, 503); }
     }
 
     if (!env.AI) {
