@@ -15,7 +15,7 @@ const storeSession=s=>{if(s){localStorage.setItem('liminal_auth_session',JSON.st
 async function authRequest(path,body,token){
  const headers={'Content-Type':'application/json','apikey':config.supabaseAnonKey};
  if(token)headers.Authorization='Bearer '+token;
- const response=await fetch(config.supabaseUrl+'/auth/v1/'+path,{method:'POST',headers,body:JSON.stringify(body||{})});
+ const response=await fetch('/api/auth/'+path,{method:'POST',headers,body:JSON.stringify(body||{})});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Permintaan autentikasi gagal ('+response.status+').');
  return data;
