@@ -873,3 +873,12 @@ h1{font-family:var(--font-display)!important;font-weight:400;font-size:clamp(64p
 @keyframes liminal-orbit-reverse{to{transform:rotate(-360deg)}}
 @keyframes liminal-core-breathe{0%,100%{transform:rotate(45deg) scale(.94)}50%{transform:rotate(45deg) scale(1.045)}}
 @media(prefers-reduced-motion:reduce){.orbit-outer,.orbit-inner,.orbit-core{animation:none!important}}
+
+.brand-logo,.auth-logo,.hero-logo,.message-logo{display:block;object-fit:contain;border-radius:8px}
+.brand-logo{width:72px;height:72px}
+.footer-brand .brand-logo{width:60px;height:60px}
+.hero-logo{width:84px;height:84px}
+.auth-logo{width:72px;height:72px}
+.message.assistant .message-mark{overflow:hidden}
+.message-logo{width:100%;height:100%;border-radius:inherit;transform:scale(2)}
+@media(max-width:480px){.brand-logo{width:64px;height:64px}}

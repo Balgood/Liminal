@@ -8,7 +8,7 @@ let activeConversationId=null;
 function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3200)}
 function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||!prompt.value.trim()}
 prompt.addEventListener('input',resize);
-function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';mark.textContent=who==='user'?'L':'✳';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
+function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';if(who==='user'){mark.textContent='You';}else{const logo=document.createElement('img');logo.src='https://iili.io/oo2jPsI.png';logo.alt='Liminal';logo.className='message-logo';mark.append(logo);}const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
 async function submit(text=prompt.value){
   text=text.trim();if(!text||isBusy)return;
   placeComposerAfterChat();
@@ -28,9 +28,9 @@ async function submit(text=prompt.value){
     });
     if(!response.ok){
       let info={};try{info=await response.json()}catch{}
-      throw new Error(info.error||'Permintaan AI gagal. Coba lagi.');
+      throw new Error(info.error||'The AI request failed. Please try again.');
     }
-    if(!response.body)throw new Error('Stream jawaban tidak tersedia.');
+    if(!response.body)throw new Error('The response stream is unavailable.');
     const reader=response.body.getReader();
     const decoder=new TextDecoder();
     let buffer='';
@@ -51,14 +51,14 @@ async function submit(text=prompt.value){
         }catch{}
       }
     }
-    if(!answer)throw new Error('Liminal belum mengirim jawaban. Silakan coba lagi.');
+    if(!answer)throw new Error('Liminal did not send a response. Please try again.');
     history.push({role:'assistant',content:answer});
     await window.LiminalAuth?.saveMessage('assistant',answer,model);
   }catch(error){
     assistantRow.remove();
     history.pop();
-    addMessage(error.message||'Terjadi kesalahan saat menghubungi AI.','assistant');
-    notify(error.message||'Koneksi AI bermasalah.');
+    addMessage(error.message||'An error occurred while contacting the AI.','assistant');
+    notify(error.message||'There was a problem connecting to the AI.');
   }finally{
     isBusy=false;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
   }
@@ -70,7 +70,7 @@ $$('#siteNav a').forEach(link=>link.addEventListener('click',()=>{$('#siteNav').
 const modelSelect=$('#modelSelect');
 modelSelect.addEventListener('change',()=>{
   model=modelSelect.value;
-  notify(model+' dipilih');
+  notify(model+' selected');
 });
 $('#attach').addEventListener('click',()=>notify('File uploads will be enabled in a later step.'));
 resize();
