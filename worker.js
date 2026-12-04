@@ -43,15 +43,18 @@ export default {
       const cacheKey = new Request(new URL("/api/elysium-market", url.origin).toString(), request);
       const cached = await caches.default.match(cacheKey);
       if (cached) return cached;
-      const symbols = ["HYPE","WHYPE","USDC","KNTQ","MONTRA","UNSEEN","ICE","LONGCAT","IMG","CORPUS","BLOB","POCKET","EACCAT","INFINITE","BUGCAT","TETHYS","LIQUIDV","ELO","e/acc","PANTHEON","HYDE","YTR","CHAMELEON","TROY"];
+      const symbols = ["KNTQ","MONTRA","UNSEEN","ICE","LONGCAT","IMG","CORPUS","BLOB","POCKET","EACCAT","INFINITE","BUGCAT","TETHYS","LIQUIDV","ELO","PANTHEON","HYDE","YTR","CHAMELEON","TROY","WHYPE","HYPE"];
       try {
-        const searches = await Promise.allSettled(symbols.map(async symbol => {
-          const response = await fetch("https://api.dexscreener.com/latest/dex/search?q=" + encodeURIComponent(symbol), { headers: { "accept": "application/json" } });
-          if (!response.ok) throw new Error("DexScreener search failed (" + response.status + ")");
-          return response.json();
-        }));
-        const profilesResponse = await fetch("https://api.dexscreener.com/token-profiles/latest/v1", { headers: { "accept": "application/json" } });
-        const profiles = profilesResponse.ok ? await profilesResponse.json() : [];
+        const requestOptions = { headers: { "accept": "application/json" }, signal: AbortSignal.timeout(4500) };
+        const [searches, profilesResult] = await Promise.all([
+          Promise.allSettled(symbols.map(async symbol => {
+            const response = await fetch("https://api.dexscreener.com/latest/dex/search?q=" + encodeURIComponent(symbol), requestOptions);
+            if (!response.ok) throw new Error("DexScreener search failed (" + response.status + ")");
+            return response.json();
+          })),
+          fetch("https://api.dexscreener.com/token-profiles/latest/v1", requestOptions).then(async response => response.ok ? response.json() : []).catch(() => [])
+        ]);
+        const profiles = Array.isArray(profilesResult) ? profilesResult : [];
         const officialIcons = new Map((Array.isArray(profiles) ? profiles : []).filter(item => String(item.chainId).toLowerCase() === "elysium" && item.tokenAddress && item.icon).map(item => [String(item.tokenAddress).toLowerCase(), item.icon]));
         const pairs = new Map();
         for (const result of searches) {
@@ -87,7 +90,7 @@ export default {
         }
         const ranked = Array.from(tokens.values()).filter(token => token.volume24h > 0).sort((a,b) => b.volume24h - a.volume24h).slice(0,10).map(({_bestLiquidity,...token}) => token);
         const response = json({ network: "Elysium", chainId: "elysium", source: "DexScreener", ranking: "24h volume across discovered Elysium pairs", updatedAt: new Date().toISOString(), tokens: ranked });
-        response.headers.set("cache-control", "public, max-age=30, s-maxage=30");
+        response.headers.set("cache-control", "public, max-age=90, s-maxage=90");
         await caches.default.put(cacheKey, response.clone());
         return response;
       } catch (error) {
