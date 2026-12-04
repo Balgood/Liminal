@@ -725,3 +725,59 @@ h1{
 .history-panel{padding:14px 0 0;max-width:760px}.history-panel[hidden]{display:none}.history-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;color:#858b9a;font-size:9px;letter-spacing:.16em}.history-heading button{border:1px solid #35363e;background:#17181e;color:#d9d9e2;border-radius:8px;padding:7px 10px;font-size:10px}.conversation-list{display:flex;gap:7px;overflow:auto;padding:2px 0 8px}.conversation-item{flex:0 0 auto;max-width:210px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.025);color:#b9bbc5;border-radius:9px;padding:8px 11px;text-align:left;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.conversation-item:hover{border-color:rgba(193,170,255,.35);color:#f1edff}
 .auth-dialog{width:min(430px,calc(100% - 28px));padding:0;border:1px solid #343541;border-radius:20px;background:#111218;color:#f3f2f7;box-shadow:0 30px 100px rgba(0,0,0,.65)}.auth-dialog::backdrop{background:rgba(3,4,8,.76);backdrop-filter:blur(9px)}.auth-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:34px}.auth-close{position:absolute;right:17px;top:13px;border:0;background:transparent;color:#9294a0;font-size:25px}.auth-kicker{font-size:9px;letter-spacing:.19em;color:#b9a8e8}.auth-card h2{margin:0;font:400 36px 'Instrument Serif',Georgia,serif;letter-spacing:-.02em}.auth-card p{margin:-7px 0 5px;color:#9295a2;font-size:12px;line-height:1.6}.auth-card label{display:grid;gap:7px;color:#b8bac4;font-size:10px}.auth-card input{width:100%;height:43px;padding:0 12px;border:1px solid #353640;border-radius:9px;outline:0;background:#191a21;color:#f4f3f8;font-size:12px}.auth-card input:focus{border-color:#8e80b9;box-shadow:0 0 0 3px rgba(171,151,224,.1)}.auth-submit{height:43px;border:0;border-radius:9px;background:#eeeef1;color:#111216;font-size:12px;font-weight:700}.auth-submit span{margin-left:8px}.auth-switch{border:0;background:transparent;color:#bcb0e2;font-size:10px}.auth-feedback{min-height:16px;color:#b6a7df;font-size:10px;text-align:center;line-height:1.5}
 @media(max-width:480px){.auth-card{padding:29px 23px}.btn-account{min-height:35px;padding:0 11px;font-size:10px}.history-panel{width:calc(100% - 32px)}}
+
+
+/* Lightweight ambient motion — compositor-friendly, no layout animation */
+.ambient{
+  contain:paint;
+  transform:translateZ(0);
+}
+.ambient:before{
+  width:min(62vw,720px);
+  height:min(62vw,720px);
+  top:-43vw;
+  left:calc(50% - min(31vw,360px));
+  filter:blur(48px);
+  opacity:.48;
+  will-change:transform;
+  animation:liminal-orbit 42s ease-in-out infinite alternate;
+}
+.ambient:after{
+  will-change:transform;
+  animation:liminal-stars 64s linear infinite alternate;
+}
+@keyframes liminal-orbit{
+  0%{transform:translate3d(-2%,0,0) rotate(-5deg) scale(.98)}
+  100%{transform:translate3d(2%,3%,0) rotate(5deg) scale(1.03)}
+}
+@keyframes liminal-stars{
+  0%{transform:translate3d(0,0,0)}
+  100%{transform:translate3d(0,-10px,0)}
+}
+.hero:before{
+  animation:liminal-breathe 16s ease-in-out infinite alternate;
+}
+@keyframes liminal-breathe{
+  from{opacity:.62}
+  to{opacity:1}
+}
+/* Smaller effects and fewer moving layers on handheld devices */
+@media(max-width:760px){
+  .ambient:before{
+    width:560px;
+    height:560px;
+    top:-430px;
+    left:calc(50% - 280px);
+    filter:blur(34px);
+    animation-duration:52s;
+  }
+  .ambient:after{animation-duration:80s}
+  .hero:before{animation-duration:22s}
+}
+/* Respect device power-saving and accessibility preferences */
+@media(prefers-reduced-motion:reduce){
+  .ambient:before,.ambient:after,.hero:before{
+    animation:none!important;
+    will-change:auto;
+  }
+}
