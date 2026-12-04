@@ -4,7 +4,8 @@ let conversationLayout=false;
 function placeComposerAfterChat(){if(!conversationLayout){composerShell.parentNode.insertBefore(output,composerShell);composerShell.closest('.hero').classList.add('conversation-active');conversationLayout=true;}}
 let model='Liminal Core',toastTimer,isBusy=false;
 const history=[];
-let activeConversationId=null;
+let activeConversationId=null,temporaryMode=false;
+const temporaryToggle=$('#temporaryMode');
 const fileInput=$('#fileInput'),attachmentList=$('#attachmentList');
 let attachments=[];
 const allowedExtensions=new Set(['txt','md','csv','json','html','css','js','ts','jsx','tsx','py','yaml','yml','xml','log','sql','sh']);
@@ -25,7 +26,7 @@ async function submit(text=prompt.value){
   addMessage(displayText,'user');
   history.push({role:'user',content:messageContent});
   attachments=[];renderAttachments();
-  await window.LiminalAuth?.saveMessage('user',messageContent,model);
+  if(!temporaryMode)await window.LiminalAuth?.saveMessage('user',messageContent,model);
   prompt.value='';resize();isBusy=true;resize();
   const assistantRow=addMessage('','assistant');
   const bubble=assistantRow.querySelector('.bubble');
@@ -63,7 +64,7 @@ async function submit(text=prompt.value){
     }
     if(!answer)throw new Error('Liminal did not return a response. Please try again.');
     history.push({role:'assistant',content:answer});
-    await window.LiminalAuth?.saveMessage('assistant',answer,model);
+    if(!temporaryMode)await window.LiminalAuth?.saveMessage('assistant',answer,model);
   }catch(error){
     assistantRow.remove();
     history.pop();
@@ -108,6 +109,22 @@ modelPickerOptions.querySelectorAll('[data-model]').forEach(option=>{
 });
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modelPickerOptions.hidden)closeModelPicker();});
 
+function resetChatView(){
+  history.length=0;output.innerHTML='';output.classList.remove('visible');
+  attachments=[];renderAttachments();activeConversationId=null;
+  if(conversationLayout){
+    composerShell.parentNode.insertBefore(composerShell,output);
+    composerShell.closest('.hero').classList.remove('conversation-active');
+    conversationLayout=false;
+  }
+  prompt.value='';resize();
+}
+temporaryToggle.addEventListener('change',()=>{
+  if(isBusy){temporaryToggle.checked=temporaryMode;notify('Wait for the current response to finish before changing modes.');return;}
+  temporaryMode=temporaryToggle.checked;
+  resetChatView();
+  notify(temporaryMode?'Temporary mode is on. This chat will not be saved.':'Temporary mode is off. New chats will be saved to your history.');
+});
 $('#attach').addEventListener('click',()=>fileInput.click());
 function renderAttachments(){
   attachmentList.innerHTML='';
@@ -146,7 +163,8 @@ resize();
 
 window.addEventListener('liminal:open-conversation',async event=>{
  const id=event.detail?.id;if(!id)return;
+ temporaryMode=false;temporaryToggle.checked=false;
  try{const messages=await window.LiminalAuth.getMessages(id);history.splice(0,history.length,...messages.map(x=>({role:x.role,content:x.content})));output.innerHTML='';messages.forEach(x=>addMessage(x.content,x.role==='user'?'user':'assistant'));output.classList.add('visible');if(!conversationLayout)placeComposerAfterChat();composerShell.scrollIntoView({block:'end',behavior:'smooth'});}
  catch(error){notify(error.message||'Could not open conversation.');}
 });
-window.addEventListener('liminal:new-conversation',()=>{history.length=0;output.innerHTML='';output.classList.remove('visible');activeConversationId=null;if(conversationLayout){composerShell.parentNode.insertBefore(composerShell,output);composerShell.closest('.hero').classList.remove('conversation-active');conversationLayout=false;}prompt.focus();});
+window.addEventListener('liminal:new-conversation',()=>{resetChatView();prompt.focus();});
