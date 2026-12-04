@@ -11,10 +11,7 @@
 <div class="ambient" aria-hidden="true"></div>
 <header class="topbar wrap">
 <a class="brand" href="/" aria-label="Liminal home"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt="Liminal"></a>
-<nav class="nav" id="siteNav" aria-label="Main navigation">
-<a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a>
-</nav>
-<div class="nav-right"><a class="btn btn-workspace" href="/#prompt">Ask Liminal <span aria-hidden="true">↗</span></a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+<div class="nav-right"><a class="btn btn-workspace" href="/#prompt">Ask Liminal <span aria-hidden="true">↗</span></a></div>
 </header>
 <main class="wrap page-main">
 <section class="section page-section">
@@ -27,10 +24,5 @@
 <p class="legal-note">Last updated: December 3, 2026. These terms are an initial service notice and may be revised as Liminal develops.</p></div>
 </section>
 </main>
-<footer class="footer wrap"><a class="brand footer-brand" href="/"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt="Liminal"></a><span>© 2026 Liminal. A space for possibility.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></div></footer>
-<script>
-const toggle=document.getElementById('menuToggle'),nav=document.getElementById('siteNav');
-toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});
-nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
-</script>
+<footer class="footer wrap"><a class="brand footer-brand" href="/"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt="Liminal"></a><span>© 2026 Liminal. A space for possibility.</span></footer>
 </body></html>
