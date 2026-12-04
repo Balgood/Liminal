@@ -62,15 +62,7 @@ export default {
       if (!success) return json({ error: "Too many requests. Please wait a moment and try again." }, 429);
     }
 
-    if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
-      const authorization = request.headers.get("Authorization") || "";
-      const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-      if (!token) return json({ error: "Please sign in to use Liminal." }, 401);
-      try {
-        const authResponse = await fetch((env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL) + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: "Bearer " + token } });
-        if (!authResponse.ok) return json({ error: "Your session is invalid. Please sign in again." }, 401);
-      } catch { return json({ error: "Unable to verify your account session." }, 503); }
-    }
+    // Chat access is public; authentication is optional and only used for saved history.
 
     if (!env.AI) {
       return json({ error: "Cloudflare Workers AI is not connected. Check the AI binding in your Worker settings." }, 503);
