@@ -1721,3 +1721,17 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
  .market-page .page-section{width:calc(100% - 48px)}
  .market-table th,.market-table td{padding:13px 10px}
 }
+
+
+/* Per-token DexScreener price charts */
+.market-table{min-width:980px}
+.market-chart-cell{width:210px;min-width:210px;padding:9px 12px!important}
+.market-chart-frame{display:block;width:190px;height:116px;border:1px solid rgba(255,119,196,.18);border-radius:10px;background:#0d0b17}
+.market-chart-frame-mobile{width:100%;height:220px}
+.market-mobile-chart-wrap{width:100%;margin-top:14px;overflow:hidden;border:1px solid rgba(255,119,196,.18);border-radius:12px;background:#0d0b17}
+.market-mobile-chart{display:block;margin-top:9px;color:#80e9e8;font-size:10px}
+@media(max-width:760px){
+ .market-mobile-chart-wrap{margin-top:14px}
+ .market-chart-frame-mobile{height:220px}
+ .market-mobile-card{overflow:hidden}
+}

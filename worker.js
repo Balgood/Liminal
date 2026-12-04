@@ -44,7 +44,7 @@ export default {
           const token = tokens.get(address) || {
             address, name: pair.baseToken.name || pair.baseToken.symbol, symbol: pair.baseToken.symbol,
             priceUsd: Number(pair.priceUsd) || 0, volume24h: 0, liquidity: 0, marketCap: 0, fdv: 0,
-            change24h: 0, url: pair.url, icon: officialIcons.get(address) || pair.info?.imageUrl || null,
+            change24h: 0, url: pair.url, pairAddress: pair.pairAddress, icon: officialIcons.get(address) || pair.info?.imageUrl || null,
             _bestLiquidity: -1
           };
           token.volume24h += Number(pair.volume?.h24) || 0;
@@ -57,6 +57,7 @@ export default {
             token.priceUsd = Number(pair.priceUsd) || token.priceUsd;
             token.change24h = Number(pair.priceChange?.h24) || 0;
             token.url = pair.url || token.url;
+            token.pairAddress = pair.pairAddress || token.pairAddress;
             token.icon = officialIcons.get(address) || pair.info?.imageUrl || token.icon;
           }
           tokens.set(address, token);
