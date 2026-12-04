@@ -1735,3 +1735,14 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
  .market-chart-frame-mobile{height:220px}
  .market-mobile-card{overflow:hidden}
 }
+
+/* Native Elysium price charts (no third-party iframe) */
+.market-chart-plot{position:relative;width:190px;height:116px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,119,196,.18);border-radius:10px;background:linear-gradient(180deg,rgba(17,18,35,.96),rgba(8,10,21,.98))}
+.market-chart-plot-mobile{width:100%;height:170px;border:0;border-radius:0}
+.market-price-svg{display:block;width:100%;height:100%;overflow:visible}
+.market-chart-range{position:absolute;right:8px;bottom:6px;color:#a99bb8;font-size:8px;letter-spacing:.1em}
+.market-chart-loading,.market-chart-empty{padding:8px;color:#a99bb8;font-size:9px;text-align:center;white-space:normal}
+.market-chart-empty{color:#ffacd6}
+.market-chart-cell{width:210px;min-width:210px;padding:9px 12px!important}
+.market-mobile-chart-wrap{width:100%;margin-top:14px;overflow:hidden;border:1px solid rgba(255,119,196,.18);border-radius:12px;background:#0d0b17}
+@media(max-width:760px){.market-chart-plot-mobile{height:170px}}
