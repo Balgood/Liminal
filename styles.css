@@ -681,31 +681,41 @@ h1,h2,h3,h4,h5,h6{
 .composer textarea,.bubble{font-weight:400;letter-spacing:-.01em}
 .composer-bar .model-select{font-family:var(--font-ui)!important;font-weight:600}
 
+/* LIMINAL editorial typography — refined display, restrained interface */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
 
-/* MournVeil Basic — signature display typography */
-@font-face{
-  font-family:'MournVeil Basic';
-  src:url('/MournVeilBasic.woff2') format('woff2');
-  font-style:normal;
-  font-weight:400;
-  font-display:swap;
+/* Keep the interface neutral and precise; reserve serif for expressive moments. */
+:root{--font-display:'Instrument Serif',Georgia,serif;--font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+html,body,button,input,select,textarea,option,
+p,a,label,small,strong,em,span,div,
+.nav,.brand-name,.eyebrow,.hero-copy,.composer-caption,
+.model-label,.model-chip,.message,.bubble,.footer,
+.tool,.toggle,.send,.btn{
+  font-family:var(--font-ui)!important;
 }
-.brand-name,
-h1,
-.section h2,
-.manifesto h2{
-  font-family:'MournVeil Basic',var(--font-ui),sans-serif!important;
+h1,.section h2,.manifesto h2{
+  font-family:var(--font-display)!important;
   font-weight:400;
-  letter-spacing:.015em;
-}
-.brand-name{
-  font-size:18px;
-  letter-spacing:.08em;
+  letter-spacing:-.035em;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
 }
 h1{
-  line-height:1.16;
-  letter-spacing:.005em;
+  font-size:clamp(54px,7.4vw,88px);
+  line-height:.98;
+  letter-spacing:-.045em;
+  max-width:900px;
 }
 .section h2,.manifesto h2{
-  letter-spacing:.01em;
+  letter-spacing:-.025em;
+  line-height:1.04;
+}
+.brand-name{
+  font-family:var(--font-ui)!important;
+  font-weight:650;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+@media(max-width:480px){
+  h1{font-size:clamp(48px,12vw,64px);line-height:1.0}
 }
