@@ -1313,3 +1313,7 @@ img.auth-logo{
   .composer-bar .contract-button{height:29px;min-width:36px;padding:0 7px}
   .contract-entry input,.contract-entry button{height:36px}
 }
+
+
+/* Keep the contract-address shortcut hidden until the Liminal token address is ready */
+.composer-bar .contract-button{display:none!important}
