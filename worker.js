@@ -15,6 +15,62 @@ export default {
       return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
     }
 
+
+    if (url.pathname === "/api/elysium-market" && request.method === "GET") {
+      const cacheKey = new Request(new URL("/api/elysium-market", url.origin).toString(), request);
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+      const symbols = ["HYPE","WHYPE","USDC","KNTQ","MONTRA","UNSEEN","ICE","LONGCAT","IMG","CORPUS","BLOB","POCKET","EACCAT","INFINITE","BUGCAT","TETHYS","LIQUIDV","ELO","e/acc","PANTHEON","HYDE","YTR","CHAMELEON","TROY"];
+      try {
+        const searches = await Promise.allSettled(symbols.map(async symbol => {
+          const response = await fetch("https://api.dexscreener.com/latest/dex/search?q=" + encodeURIComponent(symbol), { headers: { "accept": "application/json" } });
+          if (!response.ok) throw new Error("DexScreener search failed (" + response.status + ")");
+          return response.json();
+        }));
+        const profilesResponse = await fetch("https://api.dexscreener.com/token-profiles/latest/v1", { headers: { "accept": "application/json" } });
+        const profiles = profilesResponse.ok ? await profilesResponse.json() : [];
+        const officialIcons = new Map((Array.isArray(profiles) ? profiles : []).filter(item => String(item.chainId).toLowerCase() === "elysium" && item.tokenAddress && item.icon).map(item => [String(item.tokenAddress).toLowerCase(), item.icon]));
+        const pairs = new Map();
+        for (const result of searches) {
+          if (result.status !== "fulfilled" || !Array.isArray(result.value.pairs)) continue;
+          for (const pair of result.value.pairs) {
+            if (String(pair.chainId).toLowerCase() !== "elysium" || !pair.pairAddress || !pair.baseToken?.address) continue;
+            pairs.set(String(pair.pairAddress).toLowerCase(), pair);
+          }
+        }
+        const tokens = new Map();
+        for (const pair of pairs.values()) {
+          const address = String(pair.baseToken.address).toLowerCase();
+          const token = tokens.get(address) || {
+            address, name: pair.baseToken.name || pair.baseToken.symbol, symbol: pair.baseToken.symbol,
+            priceUsd: Number(pair.priceUsd) || 0, volume24h: 0, liquidity: 0, marketCap: 0, fdv: 0,
+            change24h: 0, url: pair.url, icon: officialIcons.get(address) || pair.info?.imageUrl || null,
+            _bestLiquidity: -1
+          };
+          token.volume24h += Number(pair.volume?.h24) || 0;
+          token.liquidity += Number(pair.liquidity?.usd) || 0;
+          token.marketCap = Math.max(token.marketCap, Number(pair.marketCap) || 0);
+          token.fdv = Math.max(token.fdv, Number(pair.fdv) || 0);
+          const pairLiquidity = Number(pair.liquidity?.usd) || 0;
+          if (pairLiquidity > token._bestLiquidity) {
+            token._bestLiquidity = pairLiquidity;
+            token.priceUsd = Number(pair.priceUsd) || token.priceUsd;
+            token.change24h = Number(pair.priceChange?.h24) || 0;
+            token.url = pair.url || token.url;
+            token.icon = officialIcons.get(address) || pair.info?.imageUrl || token.icon;
+          }
+          tokens.set(address, token);
+        }
+        const ranked = Array.from(tokens.values()).filter(token => token.volume24h > 0).sort((a,b) => b.volume24h - a.volume24h).slice(0,10).map(({_bestLiquidity,...token}) => token);
+        const response = json({ network: "Elysium", chainId: "elysium", source: "DexScreener", ranking: "24h volume across discovered Elysium pairs", updatedAt: new Date().toISOString(), tokens: ranked });
+        response.headers.set("cache-control", "public, max-age=30, s-maxage=30");
+        await caches.default.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "Unable to retrieve Elysium market data from DexScreener.", detail: String(error?.message || error).slice(0, 200) }, 502);
+      }
+    }
+
     if (url.pathname.startsWith("/api/auth/")) {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
       const origin = request.headers.get("Origin");

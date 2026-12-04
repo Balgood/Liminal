@@ -1653,3 +1653,71 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
   .page-section{padding-top:48px;padding-bottom:48px}
   .legal-copy,.contact-panel{padding:18px;border-radius:14px}
 }
+
+/* Live Elysium market — Vice City responsive module */
+.market-page .page-section{width:min(100% - 48px,1240px);padding-top:72px;padding-bottom:76px}
+.market-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.market-title{font-size:clamp(42px,7vw,76px);line-height:1.02;letter-spacing:-.055em;margin:16px 0 12px;color:#fff}
+.market-subtitle{margin:0;color:#c0b4cc;font-size:14px;line-height:1.7}
+.market-status{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#c8b9d5;font-size:11px;letter-spacing:.04em;padding:10px 13px;border:1px solid rgba(255,119,196,.22);border-radius:999px;background:rgba(20,14,32,.7)}
+.market-live-dot{width:7px;height:7px;border-radius:50%;background:#70eee4;box-shadow:0 0 12px #70eee4}
+.market-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:13px}
+.market-source{display:flex;align-items:center;gap:10px;color:#b9a9c8;font-size:10px;letter-spacing:.12em}
+.market-source>span:first-child{color:#ff9bd4}
+.market-source strong{color:#f7eaff;font-size:10px;letter-spacing:.12em}
+.market-separator{color:#786b87}
+.market-refresh{border:1px solid rgba(255,119,196,.26);border-radius:999px;padding:9px 14px;background:rgba(26,17,40,.85);color:#f7eaff;font:inherit;font-size:11px;cursor:pointer}
+.market-refresh:hover{border-color:rgba(98,231,237,.6);color:#70eee4}
+.market-refresh.is-loading span{display:inline-block;animation:market-spin .8s linear infinite}
+@keyframes market-spin{to{transform:rotate(360deg)}}
+.market-table-wrap{overflow-x:auto;border:1px solid rgba(255,119,196,.23);border-radius:18px;background:linear-gradient(145deg,rgba(24,16,39,.92),rgba(9,13,27,.94));backdrop-filter:blur(16px);box-shadow:0 18px 60px rgba(0,0,0,.28)}
+.market-table{width:100%;border-collapse:collapse;min-width:780px;text-align:left}
+.market-table th{padding:16px 15px;color:#a99bb8;font-size:9px;letter-spacing:.12em;font-weight:600;border-bottom:1px solid rgba(255,119,196,.18);white-space:nowrap}
+.market-table td{padding:15px;border-bottom:1px solid rgba(255,255,255,.055);font-size:12px;color:#eee5f5;white-space:nowrap}
+.market-table tbody tr:last-child td{border-bottom:0}
+.market-table tbody tr:hover{background:rgba(255,103,191,.045)}
+.market-token{display:flex;align-items:center;gap:10px;min-width:180px}
+.market-rank{width:20px;color:#8e809e;font-size:10px;font-variant-numeric:tabular-nums}
+.market-token-icon{width:34px;height:34px;flex:0 0 34px;border-radius:50%;overflow:hidden;border:1px solid rgba(255,119,196,.24);background:linear-gradient(135deg,rgba(255,103,191,.22),rgba(98,231,237,.14));display:grid;place-items:center}
+.market-token-icon img{width:100%;height:100%;object-fit:cover}
+.market-token-fallback{width:100%;height:100%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:700}
+.market-token-name{display:grid;gap:4px;min-width:0}
+.market-token-name strong{color:#fff;font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.market-token-name small{color:#a99bb8;font-size:10px}
+.market-number{font-variant-numeric:tabular-nums}
+.market-volume{color:#fff!important;font-weight:650}
+.market-change{display:inline-block;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:650;font-variant-numeric:tabular-nums}
+.market-change.up{color:#78ead1;background:rgba(73,210,172,.10)}
+.market-change.down{color:#ff83ad;background:rgba(255,87,139,.10)}
+.market-change.flat{color:#c6b9d2;background:rgba(255,255,255,.06)}
+.market-chart-link{color:#80e9e8;font-size:10px}
+.market-chart-link:hover{color:#ff9bd4}
+.market-loading{display:flex;align-items:center;justify-content:center;gap:12px;padding:36px 12px;color:#b7a9c5;font-size:12px}
+.market-spinner{width:15px;height:15px;border:2px solid rgba(255,119,196,.2);border-top-color:#ff79c7;border-radius:50%;animation:market-spin .8s linear infinite}
+.market-empty{text-align:center;color:#b7a9c5;padding:36px!important}
+.market-footnote{display:flex;justify-content:space-between;gap:14px;margin-top:14px;color:#9e91ac;font-size:10px;line-height:1.6}
+.market-error{margin-top:16px;padding:13px 15px;border:1px solid rgba(255,119,196,.3);border-radius:12px;background:rgba(46,17,39,.72);color:#ffc1df;font-size:12px}
+.market-mobile-list{display:none}
+@media(max-width:760px){
+ .market-page .page-section{width:calc(100% - 32px);padding-top:48px;padding-bottom:52px}
+ .market-heading{align-items:flex-start;flex-direction:column;gap:16px;margin-bottom:24px}
+ .market-title{font-size:clamp(42px,13vw,62px)}
+ .market-status{font-size:10px}
+ .market-table-wrap{display:none}
+ .market-mobile-list{display:grid;gap:10px}
+ .market-mobile-card{display:block;min-width:0;padding:14px;border:1px solid rgba(255,119,196,.22);border-radius:15px;background:linear-gradient(145deg,rgba(27,17,41,.93),rgba(11,15,29,.94));color:inherit}
+ .market-mobile-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .market-mobile-top .market-token{min-width:0;flex:1}
+ .market-mobile-top .market-token-name strong{max-width:150px}
+ .market-mobile-stats{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(255,119,196,.14)}
+ .market-mobile-stats span{display:grid;gap:5px;min-width:0}
+ .market-mobile-stats small{font-size:8px;letter-spacing:.1em;color:#a99bb8}
+ .market-mobile-stats strong{font-size:12px;color:#f7efff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .market-mobile-chart{display:block;margin-top:13px;color:#80e9e8;font-size:10px}
+ .market-footnote{flex-direction:column;gap:5px}
+ .market-toolbar{margin-bottom:12px}
+}
+@media(min-width:761px) and (max-width:980px){
+ .market-page .page-section{width:calc(100% - 48px)}
+ .market-table th,.market-table td{padding:13px 10px}
+}

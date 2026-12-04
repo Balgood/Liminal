@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080711">
+<meta name="description" content="Live Elysium token market — prices, volume, liquidity and market activity.">
+<title>Live Market — Liminal</title>
+<link rel="icon" type="image/png" href="https://iili.io/oo2jPsI.png">
+<link rel="stylesheet" href="/styles.css?v=market20261204">
+</head>
+<body>
+<div class="ambient vice-city-ambient" aria-hidden="true"></div>
+<header class="topbar wrap">
+<a class="brand" href="/" aria-label="Liminal home"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a>
+<nav class="nav" aria-label="Main navigation">
+<a href="/">Home</a><a href="/ecosystem">Ecosystem</a><a href="/docs">Docs</a><a class="nav-social nav-social-primary" href="https://x.com/liminalely" target="_blank" rel="noopener noreferrer"><img src="https://unavatar.io/x/liminalely" alt="" loading="lazy"><span>@liminalely</span></a>
+</nav>
+<div class="nav-right"><a class="btn btn-workspace" href="/">Open Liminal</a><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</header>
+<main class="page-main market-page">
+<section class="page-section wrap">
+<div class="market-heading">
+<div><div class="eyebrow"><span class="eyebrow-dot"></span> ELYSIUM NETWORK</div><h1 class="market-title">Live <span class="gradient">Market.</span></h1><p class="market-subtitle">The top 10 tracked Elysium tokens, ranked by 24-hour trading volume.</p></div>
+<div class="market-status"><span class="market-live-dot"></span><span id="marketStatus">Connecting to DexScreener</span></div>
+</div>
+<div class="market-toolbar"><div class="market-source"><span>MARKET DATA</span><strong>DEXSCREENER</strong><span class="market-separator">/</span><span>ELYSIUM</span></div><button class="market-refresh" id="marketRefresh" type="button"><span aria-hidden="true">↻</span> Refresh</button></div>
+<div class="market-table-wrap">
+<table class="market-table">
+<thead><tr><th># / TOKEN</th><th>PRICE</th><th>24H</th><th>VOLUME 24H</th><th>LIQUIDITY</th><th>MARKET CAP</th><th></th></tr></thead>
+<tbody id="marketRows"><tr><td colspan="7"><div class="market-loading"><span class="market-spinner"></span> Loading Elysium market data…</div></td></tr></tbody>
+</table>
+</div>
+<div class="market-mobile-list" id="marketMobileList"><div class="market-loading"><span class="market-spinner"></span> Loading Elysium market data…</div></div>
+<div class="market-footnote"><span>Data refreshes automatically every 60 seconds.</span><span>Ranked by 24h volume across tokens discovered through DexScreener.</span></div>
+<div class="market-error" id="marketError" hidden></div>
+</section>
+</main>
+<footer class="footer wrap"><a class="brand footer-brand" href="/" aria-label="Liminal home"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a><span>© 2026 Liminal. A space for possibility.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></div><a class="footer-x" href="https://x.com/liminalely" target="_blank" rel="noopener noreferrer"><span>@liminalely</span></a></footer>
+<script src="/market.js?v=market20261204" defer></script>
+<script>
+document.getElementById('menuToggle')?.addEventListener('click',()=>{const nav=document.querySelector('.market-page')?.previousElementSibling?.querySelector('.nav');const open=nav?.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(!!open));});
+</script>
+</body></html>
