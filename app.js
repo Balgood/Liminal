@@ -28,9 +28,9 @@ async function submit(text=prompt.value){
     });
     if(!response.ok){
       let info={};try{info=await response.json()}catch{}
-      throw new Error(info.error||'Permintaan AI gagal. Coba lagi.');
+      throw new Error(info.error||'The AI request failed. Please try again.');
     }
-    if(!response.body)throw new Error('Stream jawaban tidak tersedia.');
+    if(!response.body)throw new Error('The response stream is unavailable.');
     const reader=response.body.getReader();
     const decoder=new TextDecoder();
     let buffer='';
@@ -51,7 +51,7 @@ async function submit(text=prompt.value){
         }catch{}
       }
     }
-    if(!answer)throw new Error('Liminal belum mengirim jawaban. Silakan coba lagi.');
+    if(!answer)throw new Error('Liminal did not return a response. Please try again.');
     history.push({role:'assistant',content:answer});
     await window.LiminalAuth?.saveMessage('assistant',answer,model);
   }catch(error){
