@@ -50,13 +50,13 @@
 </main>
 
 <div class="toast" id="toast" role="status"></div>
-<dialog class="auth-dialog" id="authDialog"><form id="authForm" class="auth-card">
+<div class="auth-dialog" id="authDialog" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden><form id="authForm" class="auth-card">
 <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button><div class="auth-kicker">YOUR PRIVATE SPACE</div>
 <h2 id="authTitle">Welcome back.</h2><p id="authDescription">Sign in to continue your conversations.</p>
 <label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
 <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
 <button class="auth-submit" id="authSubmit" type="submit">Sign in <span>↗</span></button>
 <button class="auth-switch" id="authSwitch" type="button">New to Liminal? Create an account</button><div class="auth-feedback" id="authFeedback" role="status"></div>
-</form></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js" defer></script><script src="app.js" defer></script>
+</form></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js?v=a631a80" defer></script><script src="app.js" defer></script>
 </body></html>
