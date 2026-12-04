@@ -32,3 +32,4 @@ The API route streams responses from DeepSeek. The built-in Cloudflare rate limi
 ## Not connected yet
 
 File uploads, authentication, persistent conversation history, and enforceable Private/Temporary sessions are not implemented yet. The current chat history exists only in the active browser page and is not saved to a database.
+
