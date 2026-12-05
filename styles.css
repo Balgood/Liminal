@@ -794,7 +794,7 @@ body{font-family:var(--font-ui);background:var(--bg)}
 .nav a:hover{color:var(--text)}
 .btn-account,.btn-workspace{min-height:42px;font-size:12px}
 .btn-account{color:var(--text);background:transparent;border-color:var(--line)}
-.btn-workspace{color:var(--bg);background:var(--accent);border-color:var(--accent);box-shadow:none}
+.btn-workspace{color:var(--accent);background:rgba(186,216,198,.08);border-color:var(--accent);box-shadow:none}
 .btn-workspace:before{display:none}
 .btn-workspace span{color:var(--bg)}
 .btn-workspace:hover{background:var(--text);border-color:var(--text);box-shadow:none}
