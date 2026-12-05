@@ -6,6 +6,19 @@
 <title>Live Market — Liminal</title>
 <link rel="icon" type="image/png" href="https://iili.io/oo2jPsI.png">
 <link rel="stylesheet" href="/styles.css?v=market20261204">
+<style>
+.official-token-card{display:flex;align-items:center;gap:18px;position:relative;min-width:0;margin:0 0 22px;padding:20px 22px;border:1px solid rgba(255,105,190,.42);border-radius:18px;background:linear-gradient(110deg,rgba(91,45,111,.36),rgba(18,20,38,.78) 58%,rgba(24,73,88,.28));box-shadow:0 0 28px rgba(222,75,184,.09),inset 0 1px rgba(255,255,255,.06)}
+.official-token-mark{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border:1px solid rgba(255,125,207,.58);border-radius:15px;background:linear-gradient(145deg,rgba(255,83,180,.24),rgba(85,205,231,.16));color:#ffd5f0;font-size:25px;font-weight:800;text-shadow:0 0 16px rgba(255,95,196,.7)}
+.official-token-copy{min-width:0;flex:1}
+.official-token-kicker{margin-bottom:5px;color:#ff9bd8;font-size:10px;font-weight:800;letter-spacing:.16em}
+.official-token-kicker span{margin-right:8px;color:#72e8ef}
+.official-token-copy h2{margin:0;color:#fff;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.official-token-copy h2 span{color:#a9a1c8;font-size:13px;font-weight:600}
+.official-token-copy p{margin:5px 0 0;color:#aaa6bf;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.official-token-status{flex:0 0 auto;padding:8px 11px;border:1px solid rgba(99,225,229,.38);border-radius:999px;background:rgba(40,155,164,.12);color:#8df0ed;font-size:10px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+@media(max-width:600px){.official-token-card{align-items:flex-start;gap:12px;padding:16px}.official-token-mark{flex-basis:42px;width:42px;height:42px;border-radius:12px;font-size:21px}.official-token-status{margin-left:auto;padding:7px 8px;font-size:9px}.official-token-copy h2{font-size:16px}.official-token-copy p{font-size:11px}}
+@media(max-width:390px){.official-token-card{flex-wrap:wrap}.official-token-status{margin-left:54px}}
+</style>
 </head>
 <body>
 <div class="ambient vice-city-ambient" aria-hidden="true"></div>
@@ -19,6 +32,15 @@
 <div class="market-status"><span class="market-live-dot"></span><span id="marketStatus">Connecting to DexScreener</span></div>
 </div>
 <div class="market-toolbar"><div class="market-source"><span>POWERED BY</span><strong>DEXSCREENER</strong><span class="market-separator">/</span><span>ELYSIUM</span></div><button class="market-refresh" id="marketRefresh" type="button"><span aria-hidden="true">↻</span> Refresh</button></div>
+<section class="official-token-card" aria-label="Official Liminal token">
+  <div class="official-token-mark" aria-hidden="true">L</div>
+  <div class="official-token-copy">
+    <div class="official-token-kicker"><span>01</span> OFFICIAL TOKEN</div>
+    <h2>Liminal <span>($LIMINAL)</span></h2>
+    <p>Official Liminal token details will be announced soon.</p>
+  </div>
+  <span class="official-token-status">COMING SOON</span>
+</section>
 <div class="market-table-wrap">
 <table class="market-table">
 <thead><tr><th># / TOKEN</th><th>PRICE</th><th>24H</th><th>VOLUME 24H</th><th>LIQUIDITY</th><th>MARKET CAP</th></tr></thead>
@@ -31,5 +53,5 @@
 </section>
 </main>
 <footer class="footer wrap"><a class="brand footer-brand" href="/" aria-label="Liminal home"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a><span>© 2026 Liminal. A space for possibility.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></div><a class="footer-x" href="https://x.com/liminalely" target="_blank" rel="noopener noreferrer"><span>@liminalely</span></a></footer>
-<script src="/market.js?v=marketnocharts20261205" defer></script>
+<script src="/market.js?v=marketofficialsoon20261205" defer></script>
 </body></html>
