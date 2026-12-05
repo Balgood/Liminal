@@ -7,6 +7,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/market" || url.pathname === "/market.html") {
+      return Response.redirect(new URL("/", request.url), 302);
+    }
+
     if (url.pathname === "/api/config" && request.method === "GET") {
       return json({ supabaseUrl: env.SUPABASE_URL || "", supabaseAnonKey: env.SUPABASE_ANON_KEY || "" });
     }
