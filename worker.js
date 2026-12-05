@@ -40,9 +40,6 @@ export default {
     }
 
     if (url.pathname === "/api/elysium-market" && request.method === "GET") {
-      const cacheKey = new Request(new URL("/api/elysium-market", url.origin).toString(), request);
-      const cached = await caches.default.match(cacheKey);
-      if (cached) return cached;
       const symbols = ["KNTQ","MONTRA","UNSEEN","ICE","LONGCAT","IMG","CORPUS","BLOB","POCKET","EACCAT","INFINITE","BUGCAT","TETHYS","LIQUIDV","ELO","PANTHEON","HYDE","YTR","CHAMELEON","TROY","WHYPE","HYPE"];
       try {
         const requestOptions = { headers: { "accept": "application/json" }, signal: AbortSignal.timeout(4500) };
@@ -105,13 +102,8 @@ export default {
         const ranked = Array.from(tokens.values()).filter(token => token.volume24h > 0).sort((a,b) => b.volume24h - a.volume24h).slice(0,10).map(({_bestLiquidity,...token}) => token);
         if (!ranked.length) return json({ error: "Elysium token data is still loading. Please retry shortly." }, 503);
         const response = json({ network: "Elysium", chainId: "elysium", source: "DexScreener", ranking: "24h volume across discovered Elysium pairs", updatedAt: new Date().toISOString(), tokens: ranked });
-        // Cache only complete discovery passes; partial fast responses must not replace a fuller market snapshot.
-        if (completedSearches === symbols.length) {
-          response.headers.set("cache-control", "public, max-age=60, s-maxage=60");
-          await caches.default.put(cacheKey, response.clone());
-        } else {
-          response.headers.set("cache-control", "no-store");
-        }
+        // Never serve a cached token ranking: each refresh must reflect the latest DexScreener discovery.
+        response.headers.set("cache-control", "no-store, no-cache, must-revalidate");
         return response;
       } catch (error) {
         return json({ error: "Unable to retrieve Elysium market data from DexScreener.", detail: String(error?.message || error).slice(0, 200) }, 502);
