@@ -2,7 +2,16 @@
   const button=document.getElementById('accountButton');
   const dialog=document.getElementById('authDialog');
   const close=document.getElementById('authClose');
+  const form=document.getElementById('authForm');
+  const feedback=document.getElementById('authFeedback');
   if(!button||!dialog)return;
+  // Prevent a native form navigation even if the main auth script fails to initialize.
+  form?.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!window.LiminalAuth?.authenticate&&feedback){
+      feedback.textContent='The sign-in handler did not load. Please refresh the page and try again.';
+    }
+  },true);
   const open=()=>{
     if(button.textContent.trim()!=='Sign in'&&window.LiminalAuth?.accessToken)return;
     dialog.hidden=false;
