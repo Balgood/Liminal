@@ -164,6 +164,7 @@ $$('#siteNav a').forEach(link=>link.addEventListener('click',()=>{$('#siteNav').
 const modelSelect=$('#modelSelect');
 modelSelect.addEventListener('change',()=>{
   model=modelSelect.value;
+  notify(model+' selected.');
 });
 const modelPicker=$('#modelPicker'),modelPickerTrigger=$('#modelPickerTrigger'),modelPickerOptions=$('#modelPickerOptions');
 const modelDescriptions={'Liminal Core':'General','Liminal Reason':'Reasoning','Liminal Swift':'Fast','Liminal Pro':'Analysis & code'};
