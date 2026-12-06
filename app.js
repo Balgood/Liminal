@@ -279,15 +279,18 @@ document.querySelectorAll('.research-prompt').forEach(button=>{
   });
 });
 const tokenResearchInput=$('#tokenResearch');
-$('#researchToken').addEventListener('click',()=>{
-  const address=tokenResearchInput.value.trim();
-  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-    notify('Enter a valid 0x Elysium contract address.');
-    tokenResearchInput.focus();
-    return;
-  }
-  prepareResearchPrompt('I want to research this Elysium token contract: '+address+'. Help me prepare a Montra due-diligence report. Do not claim live price, liquidity, volume, holder, launch, or trader data unless I provide verifiable current source data. First identify the evidence needed: token metadata, verified Montra pool and hook, current liquidity, trading volume, holder concentration, contract permissions, and relevant FOMO social observations. Clearly separate facts, risks, and unknowns, and ask me for source data you cannot access.');
-});
-tokenResearchInput.addEventListener('keydown',event=>{
-  if(event.key==='Enter'){event.preventDefault();$('#researchToken').click();}
-});
+const researchTokenButton=$('#researchToken');
+if(tokenResearchInput&&researchTokenButton){
+  researchTokenButton.addEventListener('click',()=>{
+    const address=tokenResearchInput.value.trim();
+    if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+      notify('Enter a valid 0x Elysium contract address.');
+      tokenResearchInput.focus();
+      return;
+    }
+    prepareResearchPrompt('I want to research this Elysium token contract: '+address+'. Help me prepare a Montra due-diligence report. Do not claim live price, liquidity, volume, holder, launch, or trader data unless I provide verifiable current source data. First identify the evidence needed: token metadata, verified Montra pool and hook, current liquidity, trading volume, holder concentration, contract permissions, and relevant FOMO social observations. Clearly separate facts, risks, and unknowns, and ask me for source data you cannot access.');
+  });
+  tokenResearchInput.addEventListener('keydown',event=>{
+    if(event.key==='Enter'){event.preventDefault();researchTokenButton.click();}
+  });
+}
