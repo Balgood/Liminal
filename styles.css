@@ -1822,3 +1822,14 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
 
 /* Official X profile avatars in Social Intelligence */
 .source-avatar-logo{object-fit:cover;overflow:hidden;border:1px solid rgba(112,238,228,.28);background:rgba(8,10,24,.8)}
+
+/* Advanced AI Workspace controls */
+.chat-workspace-tools{width:min(770px,100%);margin:22px auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a99bc5;font:9px 'DM Mono',monospace;letter-spacing:.14em}
+.chat-workspace-tools[hidden],.stop-generation[hidden]{display:none!important}
+.chat-workspace-tools button,.message-actions button,.stop-generation{border:1px solid rgba(112,238,228,.24);background:rgba(8,10,24,.58);color:#bad8c6;border-radius:8px;padding:7px 11px;font-size:10px;letter-spacing:0;cursor:pointer}
+.chat-workspace-tools button:hover,.message-actions button:hover,.stop-generation:hover{border-color:rgba(112,238,228,.6);background:rgba(112,238,228,.08)}
+.message{position:relative;flex-wrap:wrap;align-items:flex-start}
+.message-actions{width:100%;display:flex;gap:7px;padding-left:35px;margin-top:-4px}
+.message-actions button{padding:5px 9px;font-size:9px}
+.stop-generation{padding:8px 12px;white-space:nowrap}
+@media(max-width:760px){.chat-workspace-tools{margin-top:18px}.message-actions{padding-left:0}}
