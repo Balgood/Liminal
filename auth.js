@@ -93,12 +93,17 @@ async function authenticate(e){
     ?await authRequest('token?grant_type=password',{email,password})
     :await authRequest('signup',{email,password});
    if(mode==='signup'&&!data.access_token){say('Your account request was successful. Check your email to confirm your address before signing in.');return;}
-   if(data.access_token){
-    storeSession(data);
-    updateAccountButton(data.user);
-    await loadConversations();
+   if(!data.access_token||!data.user){
+    throw new Error(data.error_description||data.msg||data.message||'The server did not return a valid signed-in session. Check the Supabase authentication response and configuration.');
    }
+   storeSession(data);
+   updateAccountButton(data.user);
+   await loadConversations();
   }
+  if(!user||!api.accessToken){
+   throw new Error('Sign-in was not completed. No active account session was received.');
+  }
+  updateAccountButton(user);
   say('Successfully '+(mode==='login'?'signed in.':'created your account and signed in.'));
   setTimeout(closeDialog,650);
  }catch(error){say(error.name==='TimeoutError'?'The request timed out. Check your connection and try again.':(error.message||'Authentication failed. Please try again.'));}
