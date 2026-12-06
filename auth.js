@@ -153,9 +153,9 @@ api.saveMessage=async(role,content,model)=>{
  await api.ready;if(!user||!api.accessToken)return;
  try{
   if(!activeId){const created=await dbRequest('conversations',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({user_id:user.id,title:role==='user'?content.slice(0,72):'New conversation',model})});activeId=created[0].id;}
-  await dbRequest('messages',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({conversation_id:activeId,user_id:user.id,role,content,model})});
+  const saved=await dbRequest('messages',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({conversation_id:activeId,user_id:user.id,role,content,model})});
   await dbRequest('conversations?id=eq.'+encodeURIComponent(activeId),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({updated_at:new Date().toISOString()})});
-  await loadConversations();
+  await loadConversations();return saved?.[0]?.created_at||null;
  }catch(error){console.error('Could not save conversation:',error.message);if(error.message.includes('42P01')||error.message.includes('relation'))alert('The LIMINAL database has not been created. Run supabase/schema.sql in the Supabase SQL Editor.');}
 };
 api.deleteLastAssistant=async()=>{await api.ready;if(!user||!api.accessToken||!activeId)throw new Error('Sign in to regenerate saved responses.');const latest=await dbRequest('messages?select=id&conversation_id=eq.'+encodeURIComponent(activeId)+'&role=eq.assistant&order=created_at.desc&limit=1');if(latest?.[0]?.id)await dbRequest('messages?id=eq.'+encodeURIComponent(latest[0].id),{method:'DELETE',headers:{Prefer:'return=minimal'}});};
