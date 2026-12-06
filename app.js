@@ -28,7 +28,7 @@ async function submit(text=prompt.value){
   history.push({role:'user',content:messageContent});
   attachments=[];renderAttachments();
   if(!temporaryMode)await window.LiminalAuth?.saveMessage('user',messageContent,model);
-  prompt.value='';resize();isBusy=true;resize();
+  prompt.value='';resize();isBusy=true;activeController=new AbortController();$('#stopGeneration').hidden=false;resize();
   const assistantRow=addMessage('','assistant');
   const bubble=assistantRow.querySelector('.bubble');
   let answer='';
