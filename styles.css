@@ -1833,3 +1833,21 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
 .message-actions button{padding:5px 9px;font-size:9px}
 .stop-generation{padding:8px 12px;white-space:nowrap}
 @media(max-width:760px){.chat-workspace-tools{margin-top:18px}.message-actions{padding-left:0}}
+
+
+/* Saved conversation management */
+.conversation-search{display:block;width:100%;max-width:420px;min-width:0;margin:12px 0 14px;padding:11px 13px;border:1px solid rgba(255,119,196,.22);border-radius:10px;background:rgba(8,10,24,.62);color:#fff2fb;font:inherit;font-size:12px}
+.conversation-search::placeholder{color:#9e91ad}
+.conversation-list{display:grid;gap:7px;min-width:0}
+.conversation-row{display:flex;align-items:center;gap:8px;min-width:0;padding:5px;border:1px solid rgba(255,119,196,.12);border-radius:11px;background:rgba(8,10,24,.38)}
+.conversation-row .conversation-item{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;background:transparent;color:#e9ddec;padding:8px 9px;font:inherit;font-size:11px;cursor:pointer}
+.conversation-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.conversation-action{border:1px solid rgba(112,238,228,.2);border-radius:7px;background:rgba(112,238,228,.05);color:#aee7df;padding:6px 8px;font-size:9px;cursor:pointer}
+.conversation-delete{border-color:rgba(255,119,196,.22);color:#ffacd6}
+.conversation-empty{margin:4px 0;color:#a99bb8;font-size:11px;line-height:1.6}
+@media(max-width:480px){
+ .conversation-row{align-items:stretch;flex-wrap:wrap}
+ .conversation-row .conversation-item{flex-basis:100%;padding:8px 7px}
+ .conversation-actions{width:100%;justify-content:flex-end}
+ .conversation-action{padding:7px 10px}
+}
