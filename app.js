@@ -13,11 +13,12 @@ function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTime
 function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||(!prompt.value.trim()&&!attachments.length)}
 prompt.addEventListener('input',resize);
 function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';if(who==='user'){mark.textContent='L';}else{const logo=document.createElement('img');logo.src='https://iili.io/oo2jPsI.png';logo.alt='Liminal';logo.className='message-logo';mark.append(logo);}const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
-function addAssistantActions(row,text){
+function addAssistantActions(row,text,allowRegenerate=true){
  const actions=document.createElement('div');actions.className='message-actions';
  const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';
  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);notify('Response copied.')}catch{notify('Could not copy this response.')}});
  const regenerate=document.createElement('button');regenerate.type='button';regenerate.textContent='Regenerate';
+ regenerate.hidden=!allowRegenerate;
  regenerate.addEventListener('click',async()=>{
   if(isBusy||!history.length||history[history.length-1].role!=='assistant')return;
   history.pop();row.remove();
@@ -113,9 +114,9 @@ async function submit(text=prompt.value,options={}){
   }catch(error){
     if(error.name==='AbortError'){
       if(answer){history.push({role:'assistant',content:answer});addAssistantActions(assistantRow,answer);if(!temporaryMode)await window.LiminalAuth?.saveMessage('assistant',answer,model);}
-      else{assistantRow.remove();history.pop();}
+      else{assistantRow.remove();if(!skipUser)history.pop();}
     }else{
-      assistantRow.remove();history.pop();
+      assistantRow.remove();if(!skipUser)history.pop();
       addMessage(error.message||'An error occurred while contacting the AI service.','assistant');
       notify(error.message||'The AI connection encountered a problem.');
     }
@@ -254,7 +255,7 @@ window.addEventListener('liminal:open-conversation',async event=>{
   messages.forEach(x=>{
    const row=addMessage(x.content,x.role==='user'?'user':'assistant');
    if(x.role==='user')addUserActions(row,x.content,x.created_at);
-   else addAssistantActions(row,x.content);
+   else addAssistantActions(row,x.content,messages.indexOf(x)===messages.length-1);
   });
   output.classList.add('visible');$('#chatWorkspaceTools').hidden=false;
   if(!conversationLayout)placeComposerAfterChat();
