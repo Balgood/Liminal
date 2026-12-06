@@ -63,7 +63,7 @@
 
   // Provide an account dropdown independently of the main workspace script.
   const style=document.createElement('style');
-  style.textContent='.liminal-account-wrap{position:relative;display:inline-flex;min-width:0}.liminal-account-menu{position:absolute;z-index:10050;right:0;top:calc(100% + 10px);box-sizing:border-box;width:min(210px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(15,13,24,.97);box-shadow:0 14px 40px rgba(0,0,0,.4);color:#fff}.liminal-account-email{display:block;max-width:100%;min-width:0;overflow-wrap:anywhere;padding:5px 7px 12px;color:rgba(255,255,255,.72);font-size:12px}.liminal-account-signout{display:block;box-sizing:border-box;width:100%;max-width:100%;padding:10px 12px;border:1px solid rgba(255,100,150,.38);border-radius:9px;background:rgba(255,70,130,.12);color:#fff;text-align:left;cursor:pointer}.liminal-account-signout:disabled{opacity:.55;cursor:wait}@media(max-width:760px){.liminal-account-menu{width:min(190px,calc(100vw - 24px));padding:9px}.liminal-account-signout{padding:9px 10px}}';
+  style.textContent='.liminal-account-wrap{position:relative;display:inline-flex;min-width:0}.liminal-account-menu{position:fixed;z-index:10060;box-sizing:border-box;width:min(200px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:10px;border:1px solid rgba(193,170,255,.3);border-radius:14px;background:rgba(15,13,24,.98);box-shadow:0 14px 40px rgba(0,0,0,.48);color:#fff}.liminal-account-menu[hidden]{display:none!important}.liminal-account-email{display:block;max-width:100%;min-width:0;overflow-wrap:anywhere;padding:5px 7px 12px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.5}.liminal-account-signout{display:block;box-sizing:border-box;width:100%;max-width:100%;padding:10px 12px;border:1px solid rgba(255,100,150,.38);border-radius:9px;background:rgba(255,70,130,.12);color:#fff;text-align:left;cursor:pointer}.liminal-account-signout:disabled{opacity:.55;cursor:wait}@media(max-width:760px){.liminal-account-menu{width:min(200px,calc(100vw - 24px));padding:9px}.liminal-account-signout{padding:9px 10px}}';
   document.head.append(style);
   const wrap=document.createElement('span');
   wrap.className='liminal-account-wrap';
@@ -73,7 +73,16 @@
   menu.className='liminal-account-menu';
   menu.hidden=true;
   menu.innerHTML='<span class="liminal-account-email"></span><button class="liminal-account-signout" type="button">Sign out</button>';
-  wrap.append(menu);
+  document.body.append(menu);
+  const positionMenu=()=>{
+    const rect=button.getBoundingClientRect();
+    const width=Math.min(200,window.innerWidth-24);
+    const right=Math.max(12,window.innerWidth-rect.right);
+    menu.style.width=width+'px';
+    menu.style.right=right+'px';
+    menu.style.left='auto';
+    menu.style.top=Math.min(window.innerHeight- menu.offsetHeight - 12,rect.bottom+8)+'px';
+  };
   const emailNode=menu.querySelector('.liminal-account-email');
   const signout=menu.querySelector('.liminal-account-signout');
   const toggleMenu=()=>{
@@ -81,6 +90,10 @@
     if(!current?.access_token||!current?.user){menu.hidden=true;open();return;}
     emailNode.textContent=current.user.email||'Signed in';
     menu.hidden=!menu.hidden;
+    if(!menu.hidden)positionMenu();
+    const nav=document.getElementById('siteNav');
+    nav?.classList.remove('open');
+    document.getElementById('menuToggle')?.setAttribute('aria-expanded','false');
   };
   button.addEventListener('click',event=>{
     const current=readSession();
@@ -105,7 +118,9 @@
     signout.disabled=false;signout.textContent='Sign out';
     window.dispatchEvent(new Event('liminal:signed-out'));
   });
-  document.addEventListener('click',event=>{if(!wrap.contains(event.target))menu.hidden=true;});
+  document.addEventListener('click',event=>{if(!wrap.contains(event.target)&&!menu.contains(event.target))menu.hidden=true;});
+  window.addEventListener('resize',()=>{if(!menu.hidden)positionMenu();});
+  window.addEventListener('scroll',()=>{if(!menu.hidden)positionMenu();},true);
   close?.addEventListener('click',hide);
   dialog.addEventListener('click',event=>{if(event.target===dialog)hide();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!dialog.hidden)hide();menu.hidden=true;}});
