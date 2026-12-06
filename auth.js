@@ -158,6 +158,8 @@ api.saveMessage=async(role,content,model)=>{
   await loadConversations();
  }catch(error){console.error('Could not save conversation:',error.message);if(error.message.includes('42P01')||error.message.includes('relation'))alert('The LIMINAL database has not been created. Run supabase/schema.sql in the Supabase SQL Editor.');}
 };
+api.deleteLastAssistant=async()=>{await api.ready;if(!user||!api.accessToken||!activeId)throw new Error('Sign in to regenerate saved responses.');const latest=await dbRequest('messages?select=id&conversation_id=eq.'+encodeURIComponent(activeId)+'&role=eq.assistant&order=created_at.desc&limit=1');if(latest?.[0]?.id)await dbRequest('messages?id=eq.'+encodeURIComponent(latest[0].id),{method:'DELETE',headers:{Prefer:'return=minimal'}});};
+api.deleteMessagesFrom=async createdAt=>{await api.ready;if(!user||!api.accessToken||!activeId)throw new Error('Sign in to edit saved conversations.');await dbRequest('messages?conversation_id=eq.'+encodeURIComponent(activeId)+'&created_at=gte.'+encodeURIComponent(createdAt),{method:'DELETE',headers:{Prefer:'return=minimal'}});};
 api.getMessages=async id=>{await api.ready;if(!user||!api.accessToken)throw new Error('Sign in to access conversation history.');return await dbRequest('messages?select=role,content,created_at&conversation_id=eq.'+encodeURIComponent(id)+'&order=created_at.asc')||[];};
 document.getElementById('newChat').addEventListener('click',()=>{activeId=null;window.dispatchEvent(new Event('liminal:new-conversation'));});
 document.getElementById('historyPanel').hidden=true;
