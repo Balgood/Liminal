@@ -1315,10 +1315,6 @@ img.auth-logo{
 }
 
 
-/* Keep the contract-address shortcut hidden until the Liminal token address is ready */
-.composer-bar .contract-button{display:none!important}
-
-
 /* Desktop layout refinement — preserve all existing tablet and mobile layouts */
 @media (min-width:761px){
   .wrap{
