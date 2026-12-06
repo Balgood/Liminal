@@ -10,6 +10,9 @@ const switchButton=document.getElementById('authSwitch');
 let client=null,config={},mode='login',user=null,activeId=null,conversationCache=[];
 const api=window.LiminalAuth={ready:null,accessToken:null};
 const say=m=>feedback.textContent=m||'';
+// Register the sign-in handler before initializing conversation history or other optional UI.
+api.authenticate=authenticate;
+form.addEventListener('submit',authenticate);
 const savedSession=()=>{try{return JSON.parse(localStorage.getItem('liminal_auth_session')||'null')}catch{return null}};
 const accountLabel=u=>{const metadata=u?.user_metadata||{};const name=metadata.full_name||metadata.name||metadata.username||u?.full_name||u?.name||u?.email?.split('@')[0]||'Account';return String(name).trim().slice(0,28)||'Account';};
 const updateAccountButton=u=>{accountButton.textContent=u?accountLabel(u):'Sign in';accountButton.title=u?.email||'Sign in to Liminal';accountButton.setAttribute('aria-label',u?'Account: '+accountLabel(u):'Sign in to Liminal');};
@@ -109,7 +112,6 @@ async function authenticate(e){
  }catch(error){say(error.name==='TimeoutError'?'The request timed out. Check your connection and try again.':(error.message||'Authentication failed. Please try again.'));}
  finally{submit.disabled=false;}
 }
-api.authenticate=authenticate;form.addEventListener('submit',authenticate);
 async function dbRequest(path,options={}){
  const token=api.accessToken;
  if(!token||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Sign in to manage saved conversations.');
