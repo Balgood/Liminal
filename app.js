@@ -21,9 +21,9 @@ function addAssistantActions(row,text,allowRegenerate=true){
  regenerate.hidden=!allowRegenerate;
  regenerate.addEventListener('click',async()=>{
   if(isBusy||!history.length||history[history.length-1].role!=='assistant')return;
-  history.pop();row.remove();
   try{if(!temporaryMode)await window.LiminalAuth?.deleteLastAssistant?.();}
   catch(error){notify(error.message||'Could not replace the saved response.');return;}
+  history.pop();row.remove();
   submit('',{skipUser:true});
  });
  actions.append(copy,regenerate);row.append(actions);
