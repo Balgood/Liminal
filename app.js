@@ -4,7 +4,7 @@ let conversationLayout=false;
 function placeComposerAfterChat(){if(!conversationLayout){composerShell.parentNode.insertBefore(output,composerShell);composerShell.closest('.hero').classList.add('conversation-active');conversationLayout=true;}}
 let model='Liminal Core',toastTimer,isBusy=false,activeController=null;
 const history=[];
-let activeConversationId=null,temporaryMode=false;
+let activeConversationId=null,temporaryMode=false,pendingEdit=null;
 const temporaryToggle=$('#temporaryMode');
 const fileInput=$('#fileInput'),attachmentList=$('#attachmentList');
 let attachments=[];
@@ -13,22 +13,65 @@ function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTime
 function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||(!prompt.value.trim()&&!attachments.length)}
 prompt.addEventListener('input',resize);
 function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';if(who==='user'){mark.textContent='L';}else{const logo=document.createElement('img');logo.src='https://iili.io/oo2jPsI.png';logo.alt='Liminal';logo.className='message-logo';mark.append(logo);}const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
-function addAssistantActions(row,text){const actions=document.createElement('div');actions.className='message-actions';const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);notify('Response copied.')}catch{notify('Could not copy this response.')}});actions.append(copy);row.append(actions);}
-async function submit(text=prompt.value){
+function addAssistantActions(row,text){
+ const actions=document.createElement('div');actions.className='message-actions';
+ const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';
+ copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);notify('Response copied.')}catch{notify('Could not copy this response.')}});
+ const regenerate=document.createElement('button');regenerate.type='button';regenerate.textContent='Regenerate';
+ regenerate.addEventListener('click',async()=>{
+  if(isBusy||!history.length||history[history.length-1].role!=='assistant')return;
+  history.pop();row.remove();
+  try{if(!temporaryMode)await window.LiminalAuth?.deleteLastAssistant?.();}
+  catch(error){notify(error.message||'Could not replace the saved response.');return;}
+  submit('',{skipUser:true});
+ });
+ actions.append(copy,regenerate);row.append(actions);
+}
+function addUserActions(row,text,createdAt){
+ const actions=document.createElement('div');actions.className='message-actions';
+ const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';
+ edit.addEventListener('click',()=>{
+  if(isBusy)return;
+  const index=Array.from(output.querySelectorAll('.message.user')).indexOf(row);
+  if(index<0)return;
+  const userMessages=history.map((item,i)=>({item,i})).filter(x=>x.item.role==='user');
+  const target=userMessages[index];
+  if(!target)return;
+  pendingEdit={index:target.i,createdAt:createdAt||null,row};
+  prompt.value=text;resize();prompt.focus();prompt.setSelectionRange(prompt.value.length,prompt.value.length);
+  notify('Edit your message, then send it again.');
+ });
+ actions.append(edit);row.append(actions);
+}
+async function submit(text=prompt.value,options={}){
+  const skipUser=options.skipUser===true;
   const selectedFiles=attachments.slice();
   text=text.trim();
-  if((!text&&!selectedFiles.length)||isBusy)return;
+  if((!text&&!selectedFiles.length&&!skipUser)||isBusy)return;
+  if(pendingEdit&&!skipUser){
+    const edit=pendingEdit;pendingEdit=null;
+    history.splice(edit.index);
+    if(edit.createdAt&&!temporaryMode){try{await window.LiminalAuth?.deleteMessagesFrom?.(edit.createdAt);}catch(error){notify(error.message||'Could not update the saved conversation.');pendingEdit=edit;return;}}
+    let node=edit.row;
+    while(node){const next=node.nextElementSibling;node.remove();node=next;}
+  }
   const visibleText=text||'Please review the attached file(s).';
   const fileContext=selectedFiles.map(file=>'\n\n--- Attached file: '+file.name+' ---\n'+file.content).join('');
   const messageContent=visibleText+fileContext;
   const displayText=visibleText+(selectedFiles.length?'\n\nAttached: '+selectedFiles.map(file=>file.name).join(', '):'');
   placeComposerAfterChat();
   output.classList.add('visible');$('#chatWorkspaceTools').hidden=false;
-  addMessage(displayText,'user');
-  history.push({role:'user',content:messageContent});
-  attachments=[];renderAttachments();
-  if(!temporaryMode)await window.LiminalAuth?.saveMessage('user',messageContent,model);
-  prompt.value='';resize();isBusy=true;activeController=new AbortController();$('#stopGeneration').hidden=false;resize();
+  if(!skipUser){
+    const userRow=addMessage(displayText,'user');
+    history.push({role:'user',content:messageContent});
+    if(!temporaryMode){
+      const savedAt=await window.LiminalAuth?.saveMessage('user',messageContent,model);
+      addUserActions(userRow,messageContent,savedAt);
+    }else addUserActions(userRow,messageContent,null);
+    attachments=[];renderAttachments();
+    prompt.value='';pendingEdit=null;resize();
+  }
+  isBusy=true;activeController=new AbortController();$('#stopGeneration').hidden=false;resize();
   const assistantRow=addMessage('','assistant');
   const bubble=assistantRow.querySelector('.bubble');
   let answer='';
@@ -148,7 +191,7 @@ modelPickerOptions.querySelectorAll('[data-model]').forEach(option=>{
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modelPickerOptions.hidden)closeModelPicker();});
 
 function resetChatView(){
-  history.length=0;output.innerHTML='';output.classList.remove('visible');$('#chatWorkspaceTools').hidden=true;
+  history.length=0;pendingEdit=null;output.innerHTML='';output.classList.remove('visible');$('#chatWorkspaceTools').hidden=true;
   attachments=[];renderAttachments();activeConversationId=null;
   if(conversationLayout){
     composerShell.parentNode.insertBefore(composerShell,output);
@@ -204,7 +247,19 @@ if(initialPrompt){prompt.value=initialPrompt;resize();history.length=0;}
 window.addEventListener('liminal:open-conversation',async event=>{
  const id=event.detail?.id;if(!id)return;
  temporaryMode=false;temporaryToggle.checked=false;
- try{const messages=await window.LiminalAuth.getMessages(id);history.splice(0,history.length,...messages.map(x=>({role:x.role,content:x.content})));output.innerHTML='';messages.forEach(x=>addMessage(x.content,x.role==='user'?'user':'assistant'));output.classList.add('visible');if(!conversationLayout)placeComposerAfterChat();composerShell.scrollIntoView({block:'end',behavior:'smooth'});}
+ try{
+  const messages=await window.LiminalAuth.getMessages(id);
+  history.splice(0,history.length,...messages.map(x=>({role:x.role,content:x.content,created_at:x.created_at})));
+  output.innerHTML='';
+  messages.forEach(x=>{
+   const row=addMessage(x.content,x.role==='user'?'user':'assistant');
+   if(x.role==='user')addUserActions(row,x.content,x.created_at);
+   else addAssistantActions(row,x.content);
+  });
+  output.classList.add('visible');$('#chatWorkspaceTools').hidden=false;
+  if(!conversationLayout)placeComposerAfterChat();
+  composerShell.scrollIntoView({block:'end',behavior:'smooth'});
+ }
  catch(error){notify(error.message||'Could not open conversation.');}
 });
 window.addEventListener('liminal:new-conversation',()=>{resetChatView();prompt.focus();});
