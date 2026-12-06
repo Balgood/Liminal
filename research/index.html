@@ -20,9 +20,9 @@
   </form>
 </section>
 <div class="research-workflows"><div class="workflow-heading"><span class="section-kicker">03 / RESEARCH WORKFLOWS</span><h2>Choose a direction.</h2></div><div class="intelligence-grid">
-<article class="intelligence-card"><span class="workflow-icon">◈</span><span class="console-index">TOKEN DUE DILIGENCE</span><h3>Understand the fundamentals.</h3><p>Build a checklist for token metadata, liquidity, pool structure, contract permissions, and holder concentration.</p><button class="workflow-action" data-prompt="Help me create an evidence-first Elysium token due-diligence report. Ask for the token contract address and source data. Structure the report around token metadata, verified pool and hook, liquidity, trading volume, holder concentration, contract permissions, risks, and unknowns. Never invent live metrics or claim verification without evidence.">Build a due-diligence report <span>↗</span></button></article>
-<article class="intelligence-card"><span class="workflow-icon">⌁</span><span class="console-index">MARKET STRUCTURE</span><h3>Read the market context.</h3><p>Compare market observations, pool details, volume, and liquidity supplied from trusted sources.</p><button class="workflow-action" data-prompt="Help me analyze an Elysium token's market structure using only verifiable data I provide. Ask for the token address, pool address, source, timestamp, price, liquidity, and volume. Explain what the metrics indicate, flag limitations, and separate facts from interpretation. Do not fabricate current market data.">Analyze market structure <span>↗</span></button></article>
-<article class="intelligence-card"><span class="workflow-icon">✳</span><span class="console-index">RESEARCH REPORT</span><h3>Turn evidence into a brief.</h3><p>Organize source material into a concise report with findings, risks, open questions, and citations.</p><button class="workflow-action" data-prompt="Create a professional Elysium ecosystem research brief from the information I provide. Use sections for executive summary, verified facts, market context, social context, risks, unknowns, source list, and next steps. Clearly label dates and sources. Do not invent facts, metrics, or citations.">Create a research brief <span>↗</span></button></article>
+<article class="intelligence-card"><span class="workflow-icon">◈</span><span class="console-index">TOKEN DUE DILIGENCE</span><h3>Understand the fundamentals.</h3><p>Build a checklist for token metadata, liquidity, pool structure, contract permissions, and holder concentration.</p><button class="workflow-action" type="button" data-workflow="research-brief">Build a due-diligence report <span>↗</span></button></article>
+<article class="intelligence-card"><span class="workflow-icon">⌁</span><span class="console-index">MARKET STRUCTURE</span><h3>Read the market context.</h3><p>Compare market observations, pool details, volume, and liquidity supplied from trusted sources.</p><button class="workflow-action" type="button" data-workflow="research-brief">Analyze market structure <span>↗</span></button></article>
+<article class="intelligence-card"><span class="workflow-icon">✳</span><span class="console-index">RESEARCH REPORT</span><h3>Turn evidence into a brief.</h3><p>Organize source material into a concise report with findings, risks, open questions, and citations.</p><button class="workflow-action" type="button" data-workflow="research-brief">Create a research brief <span>↗</span></button></article>
 </div></div><div class="research-note"><strong>Evidence first. Always.</strong><span>Liminal helps structure analysis. Confirm contract addresses, network details, and market figures against primary sources before acting.</span></div>
 </section></main>
 <footer class="footer wrap"><a class="brand footer-brand" href="/"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a><span>© 2026 Liminal. A space for possibility.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></div><a class="footer-x" href="https://x.com/liminalely" target="_blank" rel="noopener noreferrer"><span>@liminalely</span></a></footer>
@@ -33,6 +33,7 @@ const tokenSubmit=document.querySelector('#tokenForm button[type="submit"]');
 const formatUsd=value=>{const n=Number(value);if(!Number.isFinite(n)||n<=0)return '—';return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:n>=1000000?'compact':'standard',maximumFractionDigits:n<0.01?8:2}).format(n);};
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentTokenResearch=null;
+let currentMontraResearch=null;
 function renderTokenResearch(payload){
  const t=payload.token;currentTokenResearch=payload;
  const change=Number(t.change24h)||0;const changeClass=change>0?'up':change<0?'down':'flat';
@@ -49,6 +50,7 @@ async function loadMontraIntelligenceData(address){
  return payload;
 }
 function renderMontraIntelligence(payload,address){
+  currentMontraResearch={payload,address};
  const t=payload.token?.token||payload.token||{};
  const holderData=payload.holders||{};
  const tradeData=payload.trades||{};
@@ -84,7 +86,21 @@ document.getElementById('tokenForm').addEventListener('submit',async event=>{
 });
 document.getElementById('tokenAddress').addEventListener('input',event=>event.target.setCustomValidity(''));
 document.getElementById('reportForm').addEventListener('submit',event=>{event.preventDefault();const subject=document.getElementById('reportSubject').value.trim();const type=document.getElementById('reportType').value;const audience=document.getElementById('reportAudience').value;const sources=document.getElementById('reportSources').value.trim();if(!subject){document.getElementById('reportSubject').reportValidity();return;}const prompt='Create a structured '+type.toLowerCase()+' about: '+subject+'.\nIntended audience: '+audience+'.\n\nSource material and scope supplied by the user:\n'+(sources||'No source material supplied yet. Start by asking focused questions for the evidence needed.')+'\n\nProduce a professional report with: (1) title and preparation date, (2) executive summary, (3) scope and methodology, (4) verified facts with source references where supplied, (5) analysis and interpretation clearly separated from facts, (6) risks and limitations, (7) unknowns and evidence gaps, and (8) prioritized next steps. Never invent metrics, events, citations, or live data.';openInLiminal(prompt);});
-document.querySelectorAll('.workflow-action').forEach(button=>button.addEventListener('click',()=>openInLiminal(button.dataset.prompt)));
+function buildWorkflowPrompt(workflow){
+ const address=document.getElementById('tokenAddress')?.value.trim()||currentMontraResearch?.address||currentTokenResearch?.token?.address||'';
+ const tokenSnapshot=currentTokenResearch?JSON.stringify(currentTokenResearch):'No DexScreener snapshot has been loaded in this session.';
+ const montraSnapshot=currentMontraResearch?JSON.stringify(currentMontraResearch.payload):'No Montra indexer snapshot has been loaded in this session.';
+ const reportSubject=document.getElementById('reportSubject')?.value.trim()||'Elysium ecosystem';
+ const reportSources=document.getElementById('reportSources')?.value.trim()||'No additional source material supplied.';
+ const shared='\n\nCurrent contract address: '+(address||'Not supplied yet')+'.\nAvailable DexScreener snapshot: '+tokenSnapshot+'\nAvailable Montra snapshot: '+montraSnapshot+'\n\nEvidence rules: distinguish verified facts, interpretation, and unknowns. State source and timestamp for every metric. Never invent live data, partnerships, contract permissions, audits, citations, or safety conclusions. If evidence is missing, ask for it explicitly.';
+ if(workflow==='due-diligence')return 'Start an Elysium token due-diligence workflow. '+(address?'Use this contract address as the subject: '+address+'.':'First ask me for the Elysium token contract address.')+' Build a structured review covering token identity and metadata, verified Montra pool and hook details, liquidity and trading activity, holder distribution and concentration, contract permissions and ownership, source-code verification, risk indicators, evidence gaps, and a prioritized checklist. Do not call a token safe or unsafe without sufficient primary evidence.'+shared;
+ if(workflow==='market-structure')return 'Start an Elysium token market-structure analysis. '+(address?'Analyze the supplied token address: '+address+'.':'First ask me for the token and pool addresses.')+' Assess price context, liquidity depth, pool composition, volume, trading activity, market-cap/FDV context, and available price history. Explain what each metric can and cannot establish, flag stale or missing observations, and identify what additional pool-level evidence is needed.'+shared;
+ return 'Create a professional, evidence-first research brief for: '+reportSubject+'. Audience: '+(document.getElementById('reportAudience')?.value||'General readers')+'. Research format: '+(document.getElementById('reportType')?.value||'Research brief')+'. Source material: '+reportSources+'. Structure it with an executive summary, scope and methodology, verified findings, market context, social context, on-chain evidence, risks and limitations, unknowns, source references, and prioritized next steps. Clearly label fact versus interpretation and never fabricate citations or metrics.'+shared;
+}
+document.querySelectorAll('.workflow-action[data-workflow]').forEach(button=>button.addEventListener('click',()=>{
+ const workflow=button.dataset.workflow;
+ openInLiminal(buildWorkflowPrompt(workflow));
+}));
 </script><script>
 (()=>{
  const selects=document.querySelectorAll('select:not(.model-select-native)');
