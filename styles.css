@@ -1851,3 +1851,12 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
  .conversation-actions{width:100%;justify-content:flex-end}
  .conversation-action{padding:7px 10px}
 }
+
+
+/* Message-level edit and regeneration actions */
+.message-actions{flex-wrap:wrap;align-items:center}
+.message-actions button{min-height:28px}
+@media(max-width:480px){
+ .message-actions{gap:6px}
+ .message-actions button{padding:7px 10px}
+}
