@@ -222,7 +222,7 @@ export default {
       if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Supabase is not configured." }, 503);
 
       const authPath = url.pathname.slice("/api/auth/".length);
-      const allowed = authPath === "signup" || authPath === "logout" || (authPath === "token" && url.searchParams.get("grant_type") === "password");
+      const allowed = authPath === "signup" || authPath === "logout" || (authPath === "token" && ["password","refresh_token"].includes(url.searchParams.get("grant_type")));
       if (!allowed) return json({ error: "This authentication endpoint is not allowed." }, 404);
 
       const target = (env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL) + "/auth/v1/" + authPath + url.search;
