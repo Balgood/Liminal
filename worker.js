@@ -21,6 +21,49 @@ export default {
 
 
 
+
+    if (url.pathname === "/api/montra-intelligence" && request.method === "GET") {
+      const address = (url.searchParams.get("address") || "").trim().toLowerCase();
+      if (!/^0x[a-f0-9]{40}$/.test(address)) return json({ error: "Enter a valid Elysium token contract address." }, 400);
+      const cacheKey = new Request(new URL("/api/montra-intelligence?address=" + address, url.origin).toString());
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+      const base = "https://api.montraxyz.com/api/tokens/" + address;
+      try {
+        const tokenResponse = await fetch(base, { headers: { "accept": "application/json" }, signal: AbortSignal.timeout(6500) });
+        if (!tokenResponse.ok) return json({ error: tokenResponse.status === 404 ? "Montra has no indexed token for this contract address." : "Montra token data is temporarily unavailable." }, tokenResponse.status === 404 ? 404 : 502);
+        const tokenPayload = await tokenResponse.json();
+        const readOptional = async (path) => {
+          try {
+            const response = await fetch(base + path, { headers: { "accept": "application/json" }, signal: AbortSignal.timeout(5000) });
+            return response.ok ? await response.json() : null;
+          } catch { return null; }
+        };
+        const [holders, trades, candles, health] = await Promise.all([
+          readOptional("/holders?limit=20"),
+          readOptional("/trades?limit=20"),
+          readOptional("/candles?interval=1h&limit=48"),
+          fetch("https://api.montraxyz.com/health", { headers: { "accept": "application/json" }, signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+        const response = json({
+          network: "Elysium",
+          chainId: 99901,
+          source: "Montra public indexer",
+          fetchedAt: new Date().toISOString(),
+          token: tokenPayload,
+          holders,
+          trades,
+          candles,
+          indexer: health
+        });
+        response.headers.set("cache-control", "public, max-age=20, s-maxage=20");
+        await caches.default.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "Unable to connect to the Montra public indexer.", detail: String(error?.message || error).slice(0, 160) }, 502);
+      }
+    }
+
     if (url.pathname === "/api/token-intelligence" && request.method === "GET") {
       const address = (url.searchParams.get("address") || "").trim();
       const chain = (url.searchParams.get("chain") || "elysium").toLowerCase();
