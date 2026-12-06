@@ -104,7 +104,7 @@ async function authenticate(e){
  }catch(error){say(error.name==='TimeoutError'?'The request timed out. Check your connection and try again.':(error.message||'Authentication failed. Please try again.'));}
  finally{submit.disabled=false;}
 }
-api.authenticate=authenticate;form.onsubmit=authenticate;submit.onclick=authenticate;
+api.authenticate=authenticate;form.addEventListener('submit',authenticate);
 async function dbRequest(path,options={}){
  const token=api.accessToken;
  if(!token||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Sign in to manage saved conversations.');
