@@ -28,6 +28,12 @@ async function loadMarket(){
   if(!rows.querySelector('tr'))rows.innerHTML='<tr><td colspan="7" class="market-empty">Market data is temporarily unavailable.</td></tr>';
  }finally{loading=false;refreshButton.disabled=false;refreshButton.classList.remove('is-loading');}
 }
+const menuToggle=document.getElementById('menuToggle');
+const siteNav=document.getElementById('siteNav');
+if(menuToggle&&siteNav){
+ menuToggle.addEventListener('click',()=>{const open=siteNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
+ siteNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{siteNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}));
+}
 refreshButton.addEventListener('click',loadMarket);
 loadMarket();
 setInterval(loadMarket,60000);
