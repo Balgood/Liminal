@@ -76,12 +76,13 @@
   document.body.append(menu);
   const positionMenu=()=>{
     const rect=button.getBoundingClientRect();
-    const width=Math.min(200,window.innerWidth-24);
-    const right=Math.max(12,window.innerWidth-rect.right);
+    const width=Math.max(0,Math.min(200,window.innerWidth-24));
+    const left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12));
+    const top=Math.max(12,Math.min(rect.bottom+8,window.innerHeight-menu.offsetHeight-12));
     menu.style.width=width+'px';
-    menu.style.right=right+'px';
-    menu.style.left='auto';
-    menu.style.top=Math.min(window.innerHeight- menu.offsetHeight - 12,rect.bottom+8)+'px';
+    menu.style.left=left+'px';
+    menu.style.right='auto';
+    menu.style.top=top+'px';
   };
   const emailNode=menu.querySelector('.liminal-account-email');
   const signout=menu.querySelector('.liminal-account-signout');
