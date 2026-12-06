@@ -49,33 +49,4 @@ document.querySelector('#socialBriefingForm').addEventListener('submit',event=>{
  if(!material&&!urls){document.querySelector('#socialSources').focus();document.querySelector('#socialSources').setCustomValidity('Add source material or at least one source URL.');document.querySelector('#socialSources').reportValidity();document.querySelector('#socialSources').setCustomValidity('');return;}
  const prompt='Create a source-aware Social Intelligence Brief for: '+project+'. Review window: '+windowLabel+'. Analysis focus: '+focus+'.\n\nSOURCE MATERIAL / OBSERVATIONS:\n'+(material||'No pasted post text supplied.')+'\n\nSOURCE URLS:\n'+(urls||'No source URLs supplied.')+'\n\nDeliver: (1) executive signal summary, (2) recurring narratives and themes, (3) notable announcements or milestones, (4) community questions and concerns, (5) sentiment with evidence and caveats, (6) unverified claims and risks, (7) chronology where dates exist, and (8) open questions / next evidence to collect. For every material claim, cite the supplied URL or identify the exact supplied text and date. Do not claim to have accessed or monitored live X feeds, do not invent posts, engagement metrics, sentiment scores, dates, or facts. Separate direct evidence, interpretation, and unknowns. If source URLs cannot be opened, say so and analyze only the supplied text.';
  openInLiminal(prompt);
-});</script><script>
-(()=>{
- const selects=document.querySelectorAll('select:not(.model-select-native)');
- selects.forEach((select,index)=>{
-  if(select.dataset.pickerReady)return;
-  select.dataset.pickerReady='true';
-  const label=select.closest('label')?.firstChild?.textContent?.trim()||document.querySelector('label[for="'+select.id+'"]')?.textContent?.trim()||'Choose an option';
-  const wrap=document.createElement('div');wrap.className='inline-select-picker';
-  const trigger=document.createElement('button');trigger.type='button';trigger.className='inline-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label',label);
-  const value=document.createElement('span');value.className='inline-select-value';
-  const chevron=document.createElement('span');chevron.className='inline-select-chevron';chevron.setAttribute('aria-hidden','true');trigger.append(value,chevron);
-  const menu=document.createElement('div');menu.className='inline-select-options';menu.setAttribute('role','listbox');menu.hidden=true;
-  const sync=()=>{const option=select.options[select.selectedIndex];value.textContent=option?option.textContent.trim():label;menu.querySelectorAll('[role="option"]').forEach((item,i)=>{const active=select.options[i]===option;item.classList.toggle('is-selected',active);item.setAttribute('aria-selected',String(active));});};
-  Array.from(select.options).forEach((option,i)=>{
-   const item=document.createElement('button');item.type='button';item.className='inline-select-option';item.setAttribute('role','option');item.setAttribute('aria-selected',String(i===select.selectedIndex));item.textContent=option.textContent.trim();
-   item.addEventListener('click',()=>{select.selectedIndex=i;select.dispatchEvent(new Event('change',{bubbles:true}));sync();menu.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus();});
-   menu.append(item);
-  });
-  select.classList.add('inline-select-native');select.setAttribute('aria-hidden','true');select.tabIndex=-1;
-  select.insertAdjacentElement('afterend',wrap);wrap.append(trigger,menu);sync();
-  const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');};
-  trigger.addEventListener('click',()=>{const opening=menu.hidden;document.querySelectorAll('.inline-select-options').forEach(node=>node.hidden=true);document.querySelectorAll('.inline-select-trigger').forEach(node=>node.setAttribute('aria-expanded','false'));menu.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));if(opening){const chosen=menu.querySelector('.is-selected')||menu.querySelector('[role="option"]');chosen?.focus();}});
-  trigger.addEventListener('keydown',event=>{if(event.key==='ArrowDown'||event.key==='Enter'||event.key===' '){event.preventDefault();if(menu.hidden){menu.hidden=false;trigger.setAttribute('aria-expanded','true');(menu.querySelector('.is-selected')||menu.querySelector('[role="option"]'))?.focus();}}});
-  menu.addEventListener('keydown',event=>{const items=Array.from(menu.querySelectorAll('[role="option"]'));const current=items.indexOf(document.activeElement);if(event.key==='Escape'){event.preventDefault();close();trigger.focus();}else if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();items[(current+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();}else if(event.key==='Home'){event.preventDefault();items[0]?.focus();}else if(event.key==='End'){event.preventDefault();items[items.length-1]?.focus();}});
-  select.addEventListener('change',sync);
- });
- document.addEventListener('click',event=>{if(!event.target.closest('.inline-select-picker')){document.querySelectorAll('.inline-select-options').forEach(node=>node.hidden=true);document.querySelectorAll('.inline-select-trigger').forEach(node=>node.setAttribute('aria-expanded','false'));}});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'){document.querySelectorAll('.inline-select-options').forEach(node=>node.hidden=true);document.querySelectorAll('.inline-select-trigger').forEach(node=>node.setAttribute('aria-expanded','false'));}});
-})();
-</script></body></html>
+});</script></body></html>
