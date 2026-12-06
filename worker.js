@@ -20,6 +20,64 @@ export default {
     }
 
 
+
+    if (url.pathname === "/api/token-intelligence" && request.method === "GET") {
+      const address = (url.searchParams.get("address") || "").trim();
+      const chain = (url.searchParams.get("chain") || "elysium").toLowerCase();
+      if (chain !== "elysium") return json({ error: "Only the Elysium network is supported by this research endpoint." }, 400);
+      if (!/^0x[a-fA-F0-9]{40}$/.test(address)) return json({ error: "Enter a valid Elysium token contract address." }, 400);
+      const cacheKey = new Request(new URL("/api/token-intelligence?address=" + address.toLowerCase(), url.origin).toString());
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch("https://api.dexscreener.com/token-pairs/v1/elysium/" + address, {
+          headers: { "accept": "application/json" },
+          signal: AbortSignal.timeout(6500)
+        });
+        if (!upstream.ok) return json({ error: upstream.status === 404 ? "No indexed Elysium trading pools were found for this address." : "Token market data is temporarily unavailable." }, upstream.status === 404 ? 404 : 502);
+        const pairs = await upstream.json();
+        if (!Array.isArray(pairs) || !pairs.length) return json({ error: "No indexed Elysium trading pools were found for this address." }, 404);
+        const valid = pairs.filter(pair => String(pair.chainId).toLowerCase() === "elysium" && String(pair.baseToken?.address || "").toLowerCase() === address.toLowerCase());
+        if (!valid.length) return json({ error: "No Elysium token pools were found for this address. Check the network and contract address." }, 404);
+        valid.sort((a,b) => (Number(b.liquidity?.usd)||0) - (Number(a.liquidity?.usd)||0));
+        const best = valid[0];
+        const token = {
+          address: best.baseToken.address,
+          name: best.baseToken.name || "",
+          symbol: best.baseToken.symbol || "",
+          priceUsd: best.priceUsd || null,
+          priceNative: best.priceNative || null,
+          liquidityUsd: Number(best.liquidity?.usd) || 0,
+          volume24h: Number(best.volume?.h24) || 0,
+          volume6h: Number(best.volume?.h6) || 0,
+          volume1h: Number(best.volume?.h1) || 0,
+          marketCap: Number(best.marketCap) || 0,
+          fdv: Number(best.fdv) || 0,
+          change24h: Number(best.priceChange?.h24) || 0,
+          txns24h: best.txns?.h24 || null,
+          pairAddress: best.pairAddress || "",
+          dexId: best.dexId || "",
+          pairUrl: best.url || "",
+          pairCreatedAt: best.pairCreatedAt || null,
+          imageUrl: best.info?.imageUrl || null
+        };
+        const pools = valid.slice(0,8).map(pair => ({
+          pairAddress: pair.pairAddress || "",
+          dexId: pair.dexId || "",
+          quoteSymbol: pair.quoteToken?.symbol || "",
+          liquidityUsd: Number(pair.liquidity?.usd) || 0,
+          volume24h: Number(pair.volume?.h24) || 0,
+          pairUrl: pair.url || ""
+        }));
+        const response = json({ network: "Elysium", source: "DexScreener", fetchedAt: new Date().toISOString(), token, pools, poolCount: valid.length });
+        response.headers.set("cache-control", "public, max-age=30, s-maxage=30");
+        await caches.default.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "Unable to retrieve token data from DexScreener.", detail: String(error?.message || error).slice(0, 160) }, 502);
+      }
+    }
+
     if (url.pathname === "/api/elysium-chart" && request.method === "GET") {
       const pool = url.searchParams.get("pool") || "";
       if (!/^0x[a-fA-F0-9]{40}$/.test(pool)) return json({ error: "A valid pool address is required." }, 400);
