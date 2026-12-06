@@ -11,6 +11,8 @@ let client=null,config={},mode='login',user=null,activeId=null,conversationCache
 const api=window.LiminalAuth={ready:null,accessToken:null};
 const say=m=>feedback.textContent=m||'';
 const savedSession=()=>{try{return JSON.parse(localStorage.getItem('liminal_auth_session')||'null')}catch{return null}};
+const accountLabel=u=>{const metadata=u?.user_metadata||{};const name=metadata.full_name||metadata.name||metadata.username||u?.full_name||u?.name||u?.email?.split('@')[0]||'Account';return String(name).trim().slice(0,28)||'Account';};
+const updateAccountButton=u=>{accountButton.textContent=u?accountLabel(u):'Sign in';accountButton.title=u?.email||'Sign in to Liminal';accountButton.setAttribute('aria-label',u?'Account: '+accountLabel(u):'Sign in to Liminal');};
 const storeSession=s=>{if(s){localStorage.setItem('liminal_auth_session',JSON.stringify(s));api.accessToken=s.access_token||null;user=s.user||null;}else{localStorage.removeItem('liminal_auth_session');api.accessToken=null;user=null;}};
 async function authRequest(path,body,token){
  const headers={'Content-Type':'application/json','apikey':config.supabaseAnonKey};
@@ -27,14 +29,13 @@ api.ready=(async()=>{
  }catch(error){throw new Error('Unable to load authentication configuration.');}
  if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Supabase configuration is unavailable.');
  const saved=savedSession();
- if(saved?.access_token&&saved?.user){storeSession(saved);accountButton.textContent=saved.user.email?.split('@')[0]||'Account';accountButton.title=saved.user.email||'Signed in';await loadConversations();}
+ if(saved?.access_token&&saved?.user){storeSession(saved);updateAccountButton(saved.user);await loadConversations();}
  return true;
 })().catch(error=>{console.error('Liminal auth initialization:',error);accountButton.title='Sign-in is not ready';return false;});
 async function applySession(session){
  user=session?.user||null;api.accessToken=session?.access_token||null;
  if(session)storeSession(session);else storeSession(null);
- accountButton.textContent=user?(user.email?.split('@')[0]||'Account'):'Sign in';
- accountButton.title=user?.email||'Sign in to Liminal';
+ updateAccountButton(user);
  if(user)await loadConversations();
  else if(!user){activeId=null;document.getElementById('conversationList').innerHTML='';document.getElementById('historyPanel').hidden=true;}
 }
@@ -57,7 +58,7 @@ accountButton.addEventListener('click',async()=>{
   if(confirm('Sign out of Liminal?')){
    try{if(client)await client.auth.signOut();else if(api.accessToken)await authRequest('logout',{},api.accessToken);}
    catch(error){console.warn('Sign out:',error.message);}
-   storeSession(null);accountButton.textContent='Sign in';accountButton.title='Sign in to Liminal';
+   storeSession(null);updateAccountButton(null);
   }
   return;
  }
@@ -94,8 +95,7 @@ async function authenticate(e){
    if(mode==='signup'&&!data.access_token){say('Your account request was successful. Check your email to confirm your address before signing in.');return;}
    if(data.access_token){
     storeSession(data);
-    accountButton.textContent=data.user?.email?.split('@')[0]||'Account';
-    accountButton.title=data.user?.email||'Signed in';
+    updateAccountButton(data.user);
     await loadConversations();
    }
   }
