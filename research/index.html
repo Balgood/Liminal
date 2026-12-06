@@ -16,9 +16,15 @@
 <footer class="footer wrap"><a class="brand footer-brand" href="/"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a><span>© 2026 Liminal. A space for possibility.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></div><a class="footer-x" href="https://x.com/liminalely" target="_blank" rel="noopener noreferrer"><span>@liminalely</span></a></footer>
 <script>
 function openInLiminal(prompt){location.href='/?prompt='+encodeURIComponent(prompt)+'#prompt';}
-document.getElementById('tokenForm').addEventListener('submit',event=>{event.preventDefault();const field=document.getElementById('tokenAddress');const address=field.value.trim();if(!/^0x[a-fA-F0-9]{40}$/.test(address)){field.setCustomValidity('Enter a valid EVM contract address.');field.reportValidity();return;}field.setCustomValidity('');openInLiminal('Research this Elysium token contract: '+address+'. Prepare an evidence-first due-diligence report. Identify verifiable token metadata, pool and hook, liquidity, volume, holder concentration, contract permissions, risks, and unknowns. Do not invent current metrics or claim access to unavailable data. Ask me for missing primary-source evidence.');});
+document.getElementById('tokenForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const field=document.getElementById('tokenAddress');
+  const address=field.value.trim();
+  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){field.setCustomValidity('Enter a valid EVM contract address.');field.reportValidity();return;}
+  field.setCustomValidity('');
+  openInLiminal('Research this Elysium token contract: '+address+'. Prepare an evidence-first due-diligence report. Identify verifiable token metadata, pool and hook, liquidity, volume, holder concentration, contract permissions, risks, and unknowns. Do not invent current metrics or claim access to unavailable data. Ask me for missing primary-source evidence.');
+});
 document.getElementById('tokenAddress').addEventListener('input',event=>event.target.setCustomValidity(''));
-
 document.getElementById('reportForm').addEventListener('submit',event=>{
   event.preventDefault();
   const subject=document.getElementById('reportSubject').value.trim();
@@ -26,8 +32,8 @@ document.getElementById('reportForm').addEventListener('submit',event=>{
   const audience=document.getElementById('reportAudience').value;
   const sources=document.getElementById('reportSources').value.trim();
   if(!subject){document.getElementById('reportSubject').reportValidity();return;}
-  const prompt='Create a structured '+type.toLowerCase()+' about: '+subject+'.\\nIntended audience: '+audience+'.\\n\\nSource material and scope supplied by the user:\\n'+(sources||'No source material supplied yet. Start by asking focused questions for the evidence needed.')+'\\n\\nProduce a professional report with: (1) title and preparation date, (2) executive summary, (3) scope and methodology, (4) verified facts with source references where supplied, (5) analysis and interpretation clearly separated from facts, (6) risks and limitations, (7) unknowns and evidence gaps, and (8) prioritized next steps. Use tables only when they improve clarity. Never invent metrics, events, citations, source URLs, contract verification, or live data. Do not imply that external sources were checked unless their contents are actually available in this conversation. Explicitly label assumptions and ask for missing critical evidence before drawing strong conclusions.';
+  const prompt='Create a structured '+type.toLowerCase()+' about: '+subject+'.\nIntended audience: '+audience+'.\n\nSource material and scope supplied by the user:\n'+(sources||'No source material supplied yet. Start by asking focused questions for the evidence needed.')+'\n\nProduce a professional report with: (1) title and preparation date, (2) executive summary, (3) scope and methodology, (4) verified facts with source references where supplied, (5) analysis and interpretation clearly separated from facts, (6) risks and limitations, (7) unknowns and evidence gaps, and (8) prioritized next steps. Use tables only when they improve clarity. Never invent metrics, events, citations, source URLs, contract verification, or live data. Do not imply that external sources were checked unless their contents are actually available in this conversation. Explicitly label assumptions and ask for missing critical evidence before drawing strong conclusions.';
   openInLiminal(prompt);
 });
-\ndocument.querySelectorAll('.workflow-action').forEach(button=>button.addEventListener('click',()=>openInLiminal(button.dataset.prompt)));
+document.querySelectorAll('.workflow-action').forEach(button=>button.addEventListener('click',()=>openInLiminal(button.dataset.prompt)));
 </script></body></html>
