@@ -42,6 +42,8 @@ async function applySession(session){
  if(user)await loadConversations();
  else if(!user){activeId=null;document.getElementById('conversationList').innerHTML='';document.getElementById('historyPanel').hidden=true;}
 }
+window.addEventListener('liminal:session-restored',event=>{if(event.detail?.session)applySession(event.detail.session);});
+window.addEventListener('liminal:signed-out',()=>applySession(null));
 function show(m){
  mode=m;title.textContent=m==='login'?'Welcome back.':'Create your space.';
  description.textContent=m==='login'?'Sign in to continue your conversations.':'Create an account to keep your conversations in sync.';
