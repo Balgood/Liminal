@@ -52,14 +52,19 @@ function closeDialog(){
  window.setTimeout(()=>{if(!dialog.classList.contains('is-open'))dialog.hidden=true;},240);
 }
 accountButton.addEventListener('click',async()=>{
- const ready=await api.ready;
  if(user){
+  const ready=await api.ready;
   if(confirm('Sign out of Liminal?')){
    try{if(client)await client.auth.signOut();else if(api.accessToken)await authRequest('logout',{},api.accessToken);}
    catch(error){console.warn('Sign out:',error.message);}
    storeSession(null);accountButton.textContent='Sign in';accountButton.title='Sign in to Liminal';
   }
- }else{show('login');if(!ready)say('Authentication could not be initialized. Reload the page and try again.');}
+  return;
+ }
+ // Open the dialog immediately; configuration loading must not block the UI.
+ show('login');
+ const ready=await api.ready;
+ if(!ready)say('Authentication could not be initialized. Reload the page and try again.');
 });
 document.getElementById('authClose').addEventListener('click',closeDialog);
 dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog();});
