@@ -15,14 +15,14 @@ const storeSession=s=>{if(s){localStorage.setItem('liminal_auth_session',JSON.st
 async function authRequest(path,body,token){
  const headers={'Content-Type':'application/json','apikey':config.supabaseAnonKey};
  if(token)headers.Authorization='Bearer '+token;
- const response=await fetch('/api/auth/'+path,{method:'POST',headers,body:JSON.stringify(body||{})});
+ const response=await fetch('/api/auth/'+path,{method:'POST',headers,body:JSON.stringify(body||{}),signal:AbortSignal.timeout(20000)});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Authentication request failed ('+response.status+').');
  return data;
 }
 api.ready=(async()=>{
  try{
-  const response=await fetch('/api/config',{cache:'no-store'});
+  const response=await fetch('/api/config',{cache:'no-store',signal:AbortSignal.timeout(12000)});
   config=await response.json();
  }catch(error){throw new Error('Unable to load authentication configuration.');}
  if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Supabase configuration is unavailable.');
@@ -78,8 +78,8 @@ async function authenticate(e){
  if(password.length<8){say('Your password must be at least 8 characters long.');return;}
  submit.disabled=true;say('Connecting to Liminal…');
  try{
-  await api.ready;
-  if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Supabase configuration is unavailable. Muat ulang halaman.');
+  const ready=await Promise.race([api.ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Authentication setup timed out. Please reload and try again.')),12000))]);
+  if(!ready||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Authentication is not configured. Please reload the page or try again later.');
   let result;
   if(client){
    const action=mode==='login'?client.auth.signInWithPassword({email,password}):client.auth.signUp({email,password});
@@ -101,7 +101,7 @@ async function authenticate(e){
   }
   say('Successfully '+(mode==='login'?'signed in.':'created your account and signed in.'));
   setTimeout(closeDialog,650);
- }catch(error){say(error.message||'Authentication failed. Please try again.');}
+ }catch(error){say(error.name==='TimeoutError'?'The request timed out. Check your connection and try again.':(error.message||'Authentication failed. Please try again.'));}
  finally{submit.disabled=false;}
 }
 api.authenticate=authenticate;form.onsubmit=authenticate;submit.onclick=authenticate;
