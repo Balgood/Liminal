@@ -1918,3 +1918,21 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
  .token-result-footer{align-items:stretch;flex-direction:column}
  .token-result-footer .research-primary{width:100%}
 }
+
+/* Social Intelligence briefing builder */
+.social-briefing{margin:34px auto 0;max-width:100%;padding:clamp(20px,4vw,34px)}
+.social-briefing h2{margin-top:18px}
+.social-briefing-form{display:grid;gap:15px;min-width:0}
+.social-briefing-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.social-briefing-fields label,.social-briefing-label{display:grid;gap:7px;color:#f4eaf5;font-size:10px;line-height:1.5;min-width:0}
+.social-briefing-fields select,.social-briefing-form input,.social-briefing-form textarea{width:100%;min-width:0;border:1px solid rgba(255,119,196,.24);border-radius:10px;background:rgba(8,10,24,.72);color:#fff2fb;padding:12px;font:inherit;font-size:11px;line-height:1.6;outline:none}
+.social-briefing-fields select{min-height:44px}
+.social-briefing-form textarea{resize:vertical;min-height:150px}
+.social-briefing-form input::placeholder,.social-briefing-form textarea::placeholder{color:#92849e}
+.social-briefing-form select:focus,.social-briefing-form input:focus,.social-briefing-form textarea:focus{border-color:rgba(112,238,228,.65)}
+.social-briefing-label span{display:inline;color:#a99bb8;font-weight:400}
+.social-briefing-submit{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.social-briefing-submit>span{max-width:430px;color:#a99bb8;font-size:10px;line-height:1.6}
+.social-briefing-submit .research-primary{cursor:pointer}
+@media(max-width:760px){.social-briefing{margin-top:26px}.social-briefing-fields{grid-template-columns:1fr 1fr}.social-briefing-submit{align-items:stretch;flex-direction:column}.social-briefing-submit .research-primary{width:100%}}
+@media(max-width:480px){.social-briefing-fields{grid-template-columns:1fr}.social-briefing-form textarea{min-height:130px}}

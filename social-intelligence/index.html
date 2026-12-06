@@ -12,6 +12,23 @@
 <a href="https://x.com/fomo" target="_blank" rel="noopener noreferrer"><img class="source-avatar source-avatar-logo" src="https://unavatar.io/x/fomo" alt="FOMO X profile logo"><span><strong>FOMO</strong><small>@fomo</small></span><span class="source-arrow">↗</span></a>
 <a href="https://x.com/Enter_Elysium" target="_blank" rel="noopener noreferrer"><img class="source-avatar source-avatar-logo" src="https://unavatar.io/x/Enter_Elysium" alt="Elysium X profile logo"><span><strong>Elysium</strong><small>@Enter_Elysium</small></span><span class="source-arrow">↗</span></a>
 </div></div>
+<section class="social-briefing research-console" aria-labelledby="socialBriefingTitle">
+<div class="console-heading"><span class="console-index">SIGNAL BRIEFING BUILDER</span><span class="console-status"><i></i> SOURCE-LED WORKFLOW</span></div>
+<h2 id="socialBriefingTitle">Build a social intelligence brief.</h2>
+<p>Choose the ecosystem focus, define the review window, and add public posts, notes, or source URLs. Liminal will analyze only the material you provide.</p>
+<form id="socialBriefingForm" class="social-briefing-form">
+<div class="social-briefing-fields">
+<label>Project or scope<select id="socialProject"><option value="Elysium ecosystem-wide">Elysium ecosystem-wide</option><option value="Liminal">Liminal</option><option value="Montra">Montra</option><option value="FOMO">FOMO</option><option value="Elysium">Elysium</option><option value="Cross-project comparison: Liminal, Montra, FOMO, and Elysium">Cross-project comparison</option></select></label>
+<label>Review window<select id="socialWindow"><option>Last 24 hours</option><option selected>Last 7 days</option><option>Last 30 days</option><option>Custom / dates in supplied material</option></select></label>
+<label>Analysis focus<select id="socialFocus"><option value="Narrative and sentiment themes">Narrative and sentiment themes</option><option value="Announcements and project milestones">Announcements and project milestones</option><option value="Community questions and recurring concerns">Community questions and recurring concerns</option><option value="Cross-project attention and positioning">Cross-project attention and positioning</option><option value="Risks, rumors, and unverified claims">Risks, rumors, and unverified claims</option><option value="Comprehensive social intelligence briefing">Comprehensive briefing</option></select></label>
+</div>
+<label class="social-briefing-label" for="socialSources">Source material and observations</label>
+<textarea id="socialSources" rows="7" placeholder="Paste public posts, announcement text, community observations, or notes here. Include dates, author handles, and post URLs when available."></textarea>
+<label class="social-briefing-label" for="socialSourceUrls">Source URLs <span>(optional)</span></label>
+<input id="socialSourceUrls" type="text" placeholder="Paste relevant X post, announcement, or project URLs">
+<div class="social-briefing-submit"><span>Evidence in, structured analysis out. Missing data will be marked as unknown.</span><button class="research-primary" type="submit">Generate intelligence brief <span aria-hidden="true">↗</span></button></div>
+</form>
+</section>
 <div class="social-workflows"><div class="workflow-heading"><span class="section-kicker">SOCIAL RESEARCH WORKFLOWS</span><h2>Turn observations into insight.</h2></div><div class="intelligence-grid">
 <article class="intelligence-card"><span class="workflow-icon">◎</span><span class="console-index">NARRATIVE TRACKING</span><h3>Map the conversation.</h3><p>Summarize themes, recurring claims, project mentions, and changes in community discussion from posts you provide.</p><button class="workflow-action" data-prompt="Analyze these public Elysium community posts that I provide. Group recurring narratives, identify mentioned projects and tokens, note changes in discussion, and separate direct evidence from interpretation. Include post links and timestamps when supplied. Do not invent engagement metrics or claim to have monitored X live.">Analyze community narratives <span>↗</span></button></article>
 <article class="intelligence-card"><span class="workflow-icon">⌁</span><span class="console-index">PROJECT SIGNALS</span><h3>Track project updates.</h3><p>Extract announcements, product releases, integrations, and milestones from public project updates.</p><button class="workflow-action" data-prompt="Review the public project updates and posts I provide from the Elysium ecosystem. Build a chronological timeline of announcements, product releases, integrations, and milestones. Include source links and dates, flag unconfirmed claims, and do not invent updates.">Build a project update timeline <span>↗</span></button></article>
@@ -20,4 +37,16 @@
 <div class="research-note"><strong>Current integration status</strong><span>This page does not yet stream or scrape live X feeds. It links to public sources and prepares analysis in Liminal. Automated monitoring requires an approved API or data provider.</span></div>
 </section></main>
 <footer class="footer wrap"><a class="brand footer-brand" href="/"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a><span>© 2026 Liminal. A space for possibility.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></div><a class="footer-x" href="https://x.com/liminalely" target="_blank" rel="noopener noreferrer"><span>@liminalely</span></a></footer>
-<script>function openInLiminal(prompt){location.href='/?prompt='+encodeURIComponent(prompt)+'#prompt';}document.querySelectorAll('.workflow-action').forEach(button=>button.addEventListener('click',()=>openInLiminal(button.dataset.prompt)));</script></body></html>
+<script>function openInLiminal(prompt){location.href='/?prompt='+encodeURIComponent(prompt)+'#prompt';}
+document.querySelectorAll('.workflow-action').forEach(button=>button.addEventListener('click',()=>openInLiminal(button.dataset.prompt)));
+document.querySelector('#socialBriefingForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const project=document.querySelector('#socialProject').value;
+ const windowLabel=document.querySelector('#socialWindow').value;
+ const focus=document.querySelector('#socialFocus').value;
+ const material=document.querySelector('#socialSources').value.trim();
+ const urls=document.querySelector('#socialSourceUrls').value.trim();
+ if(!material&&!urls){document.querySelector('#socialSources').focus();document.querySelector('#socialSources').setCustomValidity('Add source material or at least one source URL.');document.querySelector('#socialSources').reportValidity();document.querySelector('#socialSources').setCustomValidity('');return;}
+ const prompt='Create a source-aware Social Intelligence Brief for: '+project+'. Review window: '+windowLabel+'. Analysis focus: '+focus+'.\\n\\nSOURCE MATERIAL / OBSERVATIONS:\\n'+(material||'No pasted post text supplied.')+'\\n\\nSOURCE URLS:\\n'+(urls||'No source URLs supplied.')+'\\n\\nDeliver: (1) executive signal summary, (2) recurring narratives and themes, (3) notable announcements or milestones, (4) community questions and concerns, (5) sentiment with evidence and caveats, (6) unverified claims and risks, (7) chronology where dates exist, and (8) open questions / next evidence to collect. For every material claim, cite the supplied URL or identify the exact supplied text and date. Do not claim to have accessed or monitored live X feeds, do not invent posts, engagement metrics, sentiment scores, dates, or facts. Separate direct evidence, interpretation, and unknowns. If source URLs cannot be opened, say so and analyze only the supplied text.';
+ openInLiminal(prompt);
+});</script></body></html>
