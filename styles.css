@@ -1819,3 +1819,6 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
  .intelligence-title{font-size:clamp(40px,12vw,54px)}
  .social-source-panel{padding:19px}
 }
+
+/* Official X profile avatars in Social Intelligence */
+.source-avatar-logo{object-fit:cover;overflow:hidden;border:1px solid rgba(112,238,228,.28);background:rgba(8,10,24,.8)}
