@@ -2002,3 +2002,28 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
 .montra-workspace-note{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding-top:14px;border-top:1px solid rgba(173,151,255,.14);font-size:12px;line-height:1.6;color:rgba(229,233,247,.65)}
 .montra-workspace-note strong{flex:0 0 auto;color:#70eee4}
 @media(max-width:600px){.montra-data-counts{grid-template-columns:1fr}.montra-workspace-note{display:block}.montra-workspace-note strong{display:block;margin-bottom:4px}}
+
+
+/* Reliable native selects across mobile and desktop */
+.report-field select,
+.social-briefing-fields select,
+.ecosystem-intel-fields select{
+  -webkit-appearance:auto;
+  appearance:auto;
+  touch-action:manipulation;
+  cursor:pointer;
+  color-scheme:dark;
+  padding-right:14px;
+}
+.report-field select option,
+.social-briefing-fields select option,
+.ecosystem-intel-fields select option{
+  background:#171326;
+  color:#fff2fb;
+}
+.report-field select:focus-visible,
+.social-briefing-fields select:focus-visible,
+.ecosystem-intel-fields select:focus-visible{
+  outline:2px solid rgba(112,238,228,.55);
+  outline-offset:2px;
+}
