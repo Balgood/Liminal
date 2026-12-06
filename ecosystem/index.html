@@ -54,6 +54,28 @@
 <div class="ecosystem-divider"></div><div class="ecosystem-signal"><span class="signal-dot"></span><span><strong>Evidence-first analysis</strong><small>Separate verified facts, interpretation, and open questions.</small></span></div>
 </article>
 </div>
+<section class="ecosystem-intelligence" aria-labelledby="ecosystemIntelTitle">
+<div class="ecosystem-intel-heading"><span class="ecosystem-tag">ECOSYSTEM INTELLIGENCE</span><h2 id="ecosystemIntelTitle">Connect the layers. See the bigger picture.</h2><p>Build a cross-layer research brief from market, social, and on-chain evidence you provide.</p></div>
+<form id="ecosystemIntelForm" class="ecosystem-intel-console">
+<div class="ecosystem-intel-fields">
+<label>Research scope<select id="ecosystemScope"><option value="Full Elysium ecosystem">Full Elysium ecosystem</option><option value="Liminal">Liminal</option><option value="Montra">Montra</option><option value="FOMO">FOMO</option><option value="Elysium network">Elysium network</option><option value="Cross-project relationships">Cross-project relationships</option></select></label>
+<label>Time horizon<select id="ecosystemHorizon"><option>Current snapshot (based on supplied evidence)</option><option>Last 7 days</option><option>Last 30 days</option><option>Historical / dates in supplied evidence</option></select></label>
+<label>Research objective<select id="ecosystemObjective"><option value="Ecosystem landscape and project roles">Ecosystem landscape and project roles</option><option value="Dependencies, integrations, and partnerships">Dependencies, integrations, and partnerships</option><option value="Market, social, and on-chain signal alignment">Market, social, and on-chain signal alignment</option><option value="Growth opportunities and ecosystem gaps">Growth opportunities and ecosystem gaps</option><option value="Risks, concentration, and dependencies">Risks, concentration, and dependencies</option><option value="Comprehensive ecosystem intelligence report">Comprehensive ecosystem intelligence report</option></select></label>
+</div>
+<div class="ecosystem-layer-picker" role="group" aria-label="Evidence layers">
+<span>Evidence layers to connect</span>
+<label><input type="checkbox" name="ecosystemLayer" value="Market and liquidity (Montra)" checked> Market / Montra</label>
+<label><input type="checkbox" name="ecosystemLayer" value="Social discovery and community (FOMO)" checked> Social / FOMO</label>
+<label><input type="checkbox" name="ecosystemLayer" value="Network and on-chain (Elysium)" checked> On-chain / Elysium</label>
+<label><input type="checkbox" name="ecosystemLayer" value="Research and synthesis (Liminal)" checked> Research / Liminal</label>
+</div>
+<label class="ecosystem-intel-label" for="ecosystemEvidence">Evidence, observations, and metrics</label>
+<textarea id="ecosystemEvidence" rows="7" placeholder="Add project descriptions, verified integrations, token or pool data, public announcements, social observations, contract details, or research notes. Include dates and source links where possible."></textarea>
+<label class="ecosystem-intel-label" for="ecosystemSources">Source URLs <span>(optional)</span></label>
+<input id="ecosystemSources" type="text" placeholder="Paste official docs, project pages, X posts, explorers, or market links">
+<div class="ecosystem-intel-submit"><span>Only supplied evidence is treated as input. Missing integrations or metrics remain unverified.</span><button type="submit">Build ecosystem intelligence brief <span aria-hidden="true">↗</span></button></div>
+</form>
+</section>
 <div class="research-strip">
 <div><span class="ecosystem-tag">A CONNECTED WORKFLOW</span><h3>From discovery to conviction.</h3><p>Start with a token or narrative. Review market structure through Montra, gather social context from FOMO, verify on-chain evidence on Elysium, then use Liminal to assemble a balanced research brief.</p></div>
 <div class="research-actions">
@@ -68,6 +90,19 @@
 <script>
 function openResearch(message){location.href='/?prompt='+encodeURIComponent(message)+'#prompt';}
 document.querySelectorAll('.research-prompt').forEach(button=>button.addEventListener('click',()=>openResearch(button.dataset.prompt)));
+document.getElementById('ecosystemIntelForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const scope=document.getElementById('ecosystemScope').value;
+ const horizon=document.getElementById('ecosystemHorizon').value;
+ const objective=document.getElementById('ecosystemObjective').value;
+ const layers=Array.from(document.querySelectorAll('input[name="ecosystemLayer"]:checked')).map(input=>input.value);
+ const evidence=document.getElementById('ecosystemEvidence').value.trim();
+ const sources=document.getElementById('ecosystemSources').value.trim();
+ if(!layers.length){alert('Select at least one evidence layer.');return;}
+ if(!evidence&&!sources){document.getElementById('ecosystemEvidence').focus();document.getElementById('ecosystemEvidence').setCustomValidity('Add evidence or at least one source URL.');document.getElementById('ecosystemEvidence').reportValidity();document.getElementById('ecosystemEvidence').setCustomValidity('');return;}
+ const prompt='Create an evidence-first Ecosystem Intelligence Brief. Scope: '+scope+'. Time horizon: '+horizon+'. Objective: '+objective+'. Evidence layers: '+layers.join('; ')+'.\\n\\nEVIDENCE AND OBSERVATIONS:\\n'+(evidence||'No pasted evidence supplied.')+'\\n\\nSOURCE URLS:\\n'+(sources||'No source URLs supplied.')+'\\n\\nStructure the report as: (1) executive overview, (2) ecosystem map and roles of each selected layer, (3) verified integrations and dependencies, (4) market/social/on-chain signal alignment, (5) opportunities and gaps, (6) risks and concentration points, (7) evidence quality and unknowns, (8) prioritized next research steps. For every factual claim, identify the supplied source or evidence. Never invent partnerships, integrations, live metrics, token details, network activity, or project relationships. Distinguish confirmed facts, plausible interpretations, and unknowns. If a URL cannot be accessed, disclose that and use only the supplied text.';
+ openResearch(prompt);
+});
 const tokenInput=document.getElementById('tokenResearch');
 document.getElementById('researchToken').addEventListener('click',()=>{
  const address=tokenInput.value.trim();
