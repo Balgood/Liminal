@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const prompt=$('#prompt'),send=$('#send'),output=$('#chatOutput'),toast=$('#toast'),composerShell=$('.composer-shell');
 let conversationLayout=false;
 function placeComposerAfterChat(){if(!conversationLayout){composerShell.parentNode.insertBefore(output,composerShell);composerShell.closest('.hero').classList.add('conversation-active');conversationLayout=true;}}
-let model='Liminal Core',toastTimer,isBusy=false;
+let model='Liminal Core',toastTimer,isBusy=false,activeController=null;
 const history=[];
 let activeConversationId=null,temporaryMode=false;
 const temporaryToggle=$('#temporaryMode');
@@ -13,6 +13,7 @@ function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTime
 function resize(){prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,190)+'px';send.disabled=isBusy||(!prompt.value.trim()&&!attachments.length)}
 prompt.addEventListener('input',resize);
 function addMessage(text,who){const row=document.createElement('div');row.className='message '+who;const mark=document.createElement('div');mark.className='message-mark';if(who==='user'){mark.textContent='L';}else{const logo=document.createElement('img');logo.src='https://iili.io/oo2jPsI.png';logo.alt='Liminal';logo.className='message-logo';mark.append(logo);}const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.append(mark,bubble);output.append(row);return row}
+function addAssistantActions(row,text){const actions=document.createElement('div');actions.className='message-actions';const copy=document.createElement('button');copy.type='button';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);notify('Response copied.')}catch{notify('Could not copy this response.')}});actions.append(copy);row.append(actions);}
 async function submit(text=prompt.value){
   const selectedFiles=attachments.slice();
   text=text.trim();
@@ -22,7 +23,7 @@ async function submit(text=prompt.value){
   const messageContent=visibleText+fileContext;
   const displayText=visibleText+(selectedFiles.length?'\n\nAttached: '+selectedFiles.map(file=>file.name).join(', '):'');
   placeComposerAfterChat();
-  output.classList.add('visible');
+  output.classList.add('visible');$('#chatWorkspaceTools').hidden=false;
   addMessage(displayText,'user');
   history.push({role:'user',content:messageContent});
   attachments=[];renderAttachments();
@@ -35,7 +36,7 @@ async function submit(text=prompt.value){
     const response=await fetch('/api/chat',{
       method:'POST',
       headers:{'Content-Type':'application/json',...(window.LiminalAuth?.accessToken?{Authorization:'Bearer '+window.LiminalAuth.accessToken}:{})},
-      body:JSON.stringify({model,messages:history.slice(-20)})
+      body:JSON.stringify({model,messages:history.slice(-20)}),signal:activeController.signal
     });
     if(!response.ok){
       let info={};try{info=await response.json()}catch{}
@@ -64,14 +65,19 @@ async function submit(text=prompt.value){
     }
     if(!answer)throw new Error('Liminal did not return a response. Please try again.');
     history.push({role:'assistant',content:answer});
+    addAssistantActions(assistantRow,answer);
     if(!temporaryMode)await window.LiminalAuth?.saveMessage('assistant',answer,model);
   }catch(error){
-    assistantRow.remove();
-    history.pop();
-    addMessage(error.message||'An error occurred while contacting the AI service.','assistant');
-    notify(error.message||'The AI connection encountered a problem.');
+    if(error.name==='AbortError'){
+      if(answer){history.push({role:'assistant',content:answer});addAssistantActions(assistantRow,answer);if(!temporaryMode)await window.LiminalAuth?.saveMessage('assistant',answer,model);}
+      else{assistantRow.remove();history.pop();}
+    }else{
+      assistantRow.remove();history.pop();
+      addMessage(error.message||'An error occurred while contacting the AI service.','assistant');
+      notify(error.message||'The AI connection encountered a problem.');
+    }
   }finally{
-    isBusy=false;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
+    isBusy=false;activeController=null;$('#stopGeneration').hidden=true;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
   }
 }
 const contractButton=$('#contractButton'),contractEntry=$('#contractEntry'),contractAddressInput=$('#contractAddressInput');
@@ -106,6 +112,8 @@ contractAddressInput.addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeContractEntry();}
 });
 send.addEventListener('click',()=>submit());
+$('#stopGeneration').addEventListener('click',()=>{if(activeController){activeController.abort();notify('Response generation stopped.');}});
+$('#exportConversation').addEventListener('click',()=>{if(!history.length){notify('There is no conversation to export.');return;}const content=history.map(item=>(item.role==='user'?'You':'Liminal')+'\n'+item.content).join('\n\n');const blob=new Blob([content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='liminal-conversation.txt';link.click();URL.revokeObjectURL(url);});
 prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit()}});
 $('#menuToggle').addEventListener('click',()=>{const nav=$('#siteNav');const open=nav.classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(open));});
 $$('#siteNav a').forEach(link=>link.addEventListener('click',()=>{$('#siteNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false')}));
@@ -140,7 +148,7 @@ modelPickerOptions.querySelectorAll('[data-model]').forEach(option=>{
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modelPickerOptions.hidden)closeModelPicker();});
 
 function resetChatView(){
-  history.length=0;output.innerHTML='';output.classList.remove('visible');
+  history.length=0;output.innerHTML='';output.classList.remove('visible');$('#chatWorkspaceTools').hidden=true;
   attachments=[];renderAttachments();activeConversationId=null;
   if(conversationLayout){
     composerShell.parentNode.insertBefore(composerShell,output);
