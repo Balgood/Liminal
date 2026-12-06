@@ -55,9 +55,9 @@
 <label class="toggle"><input type="checkbox" checked><span class="switch"></span> Private</label>
 <label class="toggle" title="Do not save this conversation to your account history"><input type="checkbox" id="temporaryMode"><span class="switch"></span> Temporary</label>
 <button class="contract-button" id="contractButton" type="button" aria-label="Add contract address" aria-expanded="false" aria-controls="contractEntry" title="Add contract address">CA</button>
-<button class="send" id="send" aria-label="Send message" disabled>↑</button>
+<button class="stop-generation" id="stopGeneration" type="button" hidden>Stop</button><button class="send" id="send" aria-label="Send message" disabled>↑</button>
 </div></div><div class="composer-caption">Your space, your pace.</div></div>
-<div class="chat-output" id="chatOutput" aria-live="polite"></div>
+<div class="chat-workspace-tools" id="chatWorkspaceTools" hidden><span>CONVERSATION</span><button id="exportConversation" type="button">Export chat</button></div><div class="chat-output" id="chatOutput" aria-live="polite"></div>
 </section>
 
 
