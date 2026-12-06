@@ -1,35 +1,50 @@
 # Liminal
 
-A premium, responsive AI workspace deployed on Cloudflare Workers.
+A responsive AI workspace and intelligence hub deployed on Cloudflare Workers.
 
 ## Current experience
 
-- Responsive Liminal chat interface
-- Streaming AI responses through the DeepSeek API
-- `Liminal Core` uses `deepseek-flash`
-- `Liminal Reason` uses `deepseek-v4-pro` with thinking enabled
-- Request validation and per-IP rate limiting
-- API credentials stay server-side in a Cloudflare Worker secret
+- Streaming AI chat through the Cloudflare Workers AI binding.
+- Four selectable models: Liminal Core, Liminal Reason, Liminal Swift, and Liminal Pro.
+- Text-based file attachments (up to five files, 100 KB per file, with a combined extracted-text limit).
+- Temporary mode for chats that are not written to saved conversation history.
+- Optional account sign-in and persistent conversation history through Supabase.
+- Conversation search, rename, delete, edit, regenerate, and export controls.
+- Research, Montra Intelligence, Social Intelligence, and Ecosystem workspaces.
+- Elysium token market snapshots through DexScreener and indexed token data through the Montra public API.
+- Request validation and a basic per-IP chat rate limit.
 
-## Configure DeepSeek
+## Cloudflare configuration
 
-1. Create an API key at https://platform.deepseek.com/
-2. In Cloudflare, open Workers & Pages → `liminal` → Settings → Variables and Secrets.
-3. Add a secret named `DEEPSEEK_API_KEY` and paste the key into the secret value.
-4. Deploy the latest `main` branch.
+The Worker entry point is `worker.js`. Static assets are served from the repository root through the `ASSETS` binding.
 
-Never put the DeepSeek key in frontend files or commit it to GitHub.
+Required bindings and variables:
 
-## Cloudflare Worker
+- `AI`: Cloudflare Workers AI binding.
+- `CHAT_LIMITER`: configured rate-limit binding.
+- `SUPABASE_URL`: Supabase project URL.
+- `SUPABASE_ANON_KEY`: Supabase publishable/anon key. This is intended for client-facing use and is protected by Supabase Row Level Security; never use a service-role key here.
+- `DEEPSEEK_API_KEY` is not used by the current Worker implementation.
 
-- Worker entry point: `worker.js`
-- Static assets: repository root, served through the `ASSETS` binding
-- Chat endpoint: `POST /api/chat`
-- Deployment command: `npx wrangler deploy`
+Deploy from the repository root with:
 
-The API route streams responses from DeepSeek. The built-in Cloudflare rate limiter is approximate and is a basic abuse guard, not a strict spending quota.
+```sh
+npx wrangler deploy --name liminal
+```
 
-## Not connected yet
+## Supabase setup
 
-File uploads, authentication, persistent conversation history, and enforceable Private/Temporary sessions are not implemented yet. The current chat history exists only in the active browser page and is not saved to a database.
+The Supabase project URL and publishable key are configured in `wrangler.jsonc`. Run `supabase/schema.sql` in the Supabase SQL Editor to create the conversation and message tables and their user-scoped Row Level Security policies.
 
+Saved conversation history requires a signed-in user and a successfully configured Supabase database. If the schema has not been applied, chat responses can still be used, but saving and loading history will not work.
+
+## Privacy and limitations
+
+- Chat access does not require sign-in. Sign-in is used for saved conversation history.
+- Temporary mode prevents new messages in that session from being saved through the chat UI; it is a client-side behavior, not a server-enforced privacy boundary.
+- Attachments are read as text in the browser and included in the chat request. Binary files and large files are not supported.
+- Social Intelligence workflows organize evidence supplied by the user; they do not provide a live X monitoring feed.
+- Token market and indexer snapshots are informational data, not audits or guarantees of token safety.
+- Cloudflare's basic rate limiter is an abuse guard, not a strict spending quota.
+
+Never place a private API key, Supabase service-role key, or other server secret in frontend code or commit it to GitHub.
