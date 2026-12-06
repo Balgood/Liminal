@@ -91,6 +91,7 @@ async function authenticate(e){
     storeSession(data);
     accountButton.textContent=data.user?.email?.split('@')[0]||'Account';
     accountButton.title=data.user?.email||'Signed in';
+    await loadConversations();
    }
   }
   say('Successfully '+(mode==='login'?'signed in.':'created your account and signed in.'));
