@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080711">
+<meta name="description" content="Explore Elysium token data from the Montra public indexer with Liminal.">
+<meta property="og:title" content="Montra Intelligence — Liminal"><meta property="og:description" content="A dedicated workspace for Montra indexed token, holder, trade, and price-history data.">
+<title>Montra Intelligence — Liminal</title>
+<link rel="icon" type="image/png" href="https://iili.io/oo2jPsI.png"><link rel="stylesheet" href="/styles.css?v=montra-workspace-20261207">
+</head>
+<body><div class="ambient vice-city-ambient" aria-hidden="true"></div>
+<header class="topbar wrap feature-topbar"><a class="brand" href="/" aria-label="Liminal home"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a>
+<nav class="feature-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/research">Research</a><a class="active" href="/montra-intelligence" aria-current="page">Montra Intelligence</a><a href="/social-intelligence">Social Intelligence</a><a href="/ecosystem">Ecosystem</a><a href="/docs">Docs</a></nav><a class="btn btn-workspace" href="/#prompt">Ask Liminal</a></header>
+<main class="wrap page-main intelligence-page"><section class="page-section">
+<div class="intelligence-hero"><div class="section-kicker">LIMINAL / MONTRA MARKET LAYER</div><h1 class="intelligence-title">See beneath<br><span class="gradient">the market.</span></h1><p class="intelligence-lead">Explore Elysium token records indexed by Montra. Review market metrics, holder distribution, recent trades, and available price history in one dedicated workspace.</p></div>
+<section class="research-console montra-workspace-console" aria-labelledby="montraWorkspaceTitle">
+<div class="console-heading"><span class="console-index">01 / MONTRA INTELLIGENCE</span><span class="console-status"><i></i> ELYSIUM · CHAIN 99901</span></div>
+<h2 id="montraWorkspaceTitle">Look up a token.</h2><p>Enter an Elysium token contract address to query Montra’s public indexer. Only tokens indexed by Montra can return results.</p>
+<form id="montraLookupForm" class="research-address-form"><label for="montraAddress" class="visually-hidden">Elysium token contract address</label><input id="montraAddress" type="text" spellcheck="false" autocomplete="off" placeholder="Paste token contract address (0x…)" required><button class="research-primary" type="submit">Load Montra data ↗</button></form>
+<div id="montraLookupStatus" class="montra-lookup-status" role="status" aria-live="polite">Public indexer data will appear here after a token lookup.</div>
+<div id="montraLookupResults" class="montra-lookup-results" hidden></div>
+<div class="montra-workspace-note"><strong>Data integrity</strong><span>Montra indexer records are market and on-chain observations, not a contract audit or a guarantee of token safety. Missing fields are left unavailable rather than estimated.</span></div>
+</section>
+<div class="research-workflows"><div class="workflow-heading"><span class="section-kicker">DATA SOURCES</span><h2>What this workspace can show.</h2></div><div class="intelligence-grid">
+<article class="intelligence-card"><span class="workflow-icon">◈</span><span class="console-index">TOKEN METRICS</span><h3>Market snapshot.</h3><p>Indexed token identity, USD price, market capitalization, 24-hour volume, holder count, and swaps when supplied by the API.</p></article>
+<article class="intelligence-card"><span class="workflow-icon">⌁</span><span class="console-index">HOLDER & TRADE DATA</span><h3>On-chain activity.</h3><p>Review available holder records and recent indexed trades. Concentration metrics appear only when explicitly provided by the source.</p></article>
+<article class="intelligence-card"><span class="workflow-icon">✳</span><span class="console-index">PRICE HISTORY</span><h3>Historical context.</h3><p>Inspect the availability of indexed hourly candles. This workspace does not fabricate chart points when history is unavailable.</p></article>
+</div></div>
+</section></main>
+<script>
+(()=>{
+const form=document.getElementById('montraLookupForm'),field=document.getElementById('montraAddress'),submit=form.querySelector('button[type="submit"]'),status=document.getElementById('montraLookupStatus'),results=document.getElementById('montraLookupResults');
+let latest=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>{const n=Number(v);if(!Number.isFinite(n)||n<=0)return '—';return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:n>=1e6?'compact':'standard',maximumFractionDigits:n<.01?8:2}).format(n)};
+const count=v=>v==null?'—':Number(v).toLocaleString('en-US');
+const rows=(v,key)=>Array.isArray(v?.[key])?v[key]:Array.isArray(v)?v:[];
+function render(payload,address){
+ const t=payload.token?.token||payload.token||{},holders=payload.holders||{},trades=payload.trades||{},candles=payload.candles||{},holderRows=rows(holders,'holders'),tradeRows=rows(trades,'trades'),candleRows=rows(candles,'candles');
+ const holderCount=t.holders??holders.count??null,top10=holders.top10Pct??holders.top10_pct??null;
+ latest={payload,t,holders,trades,candles,address};
+ const metrics=[['PRICE USD',usd(t.priceUsd)],['MARKET CAP',usd(t.marketCapUsd)],['24H VOLUME',usd(t.volume24hUsd)],['HOLDERS',count(holderCount)],['SWAPS',count(t.swaps)],['TOP 10 SHARE',top10==null?'—':Number(top10).toFixed(2)+'%']];
+ const metricHtml=metrics.map(([label,value])=>'<div><small>'+label+'</small><strong>'+esc(value)+'</strong></div>').join('');
+ const meta=[['Holder records',holderRows.length],['Recent trades',tradeRows.length],['Hourly candles',candleRows.length]];
+ const metaHtml=meta.map(([label,value])=>'<div class="montra-data-count"><strong>'+count(value)+'</strong><small>'+label+'</small></div>').join('');
+ const name=esc(t.name||t.symbol||'Indexed token'),symbol=esc(t.symbol||''),addr=esc(t.address||address);
+ results.innerHTML='<section class="montra-intelligence-panel"><div class="token-result-heading"><div><span class="console-index">MONTRA INDEXER · TOKEN SNAPSHOT</span><h3>'+name+' <small>'+symbol+'</small></h3><p class="token-result-address">'+addr+'</p></div><span class="token-result-source">MONTRA API</span></div><div class="token-metrics-grid">'+metricHtml+'</div><div class="montra-data-counts">'+metaHtml+'</div><div class="token-result-footer"><small>Source: Montra public indexer · '+esc(new Date(payload.fetchedAt||Date.now()).toLocaleString())+'<br>Values are displayed only when returned by the source. Indexer data is not an audit.</small><button type="button" id="analyzeMontraWorkspace" class="research-primary">Analyze with Liminal ↗</button></div></section><section class="montra-raw-sections"><details><summary>Holder records · '+holderRows.length+'</summary><pre>'+esc(JSON.stringify(holders,null,2))+'</pre></details><details><summary>Recent trades · '+tradeRows.length+'</summary><pre>'+esc(JSON.stringify(trades,null,2))+'</pre></details><details><summary>Hourly candles · '+candleRows.length+'</summary><pre>'+esc(JSON.stringify(candles,null,2))+'</pre></details><details><summary>Indexer health</summary><pre>'+esc(JSON.stringify(payload.indexer??null,null,2))+'</pre></details></section>';
+ results.hidden=false;
+ document.getElementById('analyzeMontraWorkspace').addEventListener('click',()=>{const d=latest;const prompt='Analyze this Elysium token using a timestamped Montra public indexer snapshot. This is indexed data, not an audit or a guarantee of current on-chain state. Fetched: '+d.payload.fetchedAt+'\nToken: '+JSON.stringify(d.t)+'\nHolder response: '+JSON.stringify(d.holders)+'\nRecent trades: '+JSON.stringify(d.trades)+'\nHourly candles: '+JSON.stringify(d.candles)+'\nIndexer health: '+JSON.stringify(d.payload.indexer)+'. Separate confirmed fields from interpretation and unknowns. Flag missing values. Do not infer contract safety, ownership renunciation, taxes, honeypot status, or audit status.';location.href='/#prompt';sessionStorage.setItem('liminal-prefill',prompt);});
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const address=field.value.trim();
+ if(!/^0x[a-fA-F0-9]{40}$/.test(address)){field.setCustomValidity('Enter a valid EVM contract address.');field.reportValidity();return;}field.setCustomValidity('');
+ submit.disabled=true;submit.textContent='Loading…';status.textContent='Fetching token data from the Montra public indexer…';results.hidden=true;results.innerHTML='';
+ try{const response=await fetch('/api/montra-intelligence?address='+encodeURIComponent(address),{headers:{Accept:'application/json'},cache:'no-store'});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Montra data is unavailable.');render(payload,address);status.textContent='Montra data loaded. Review the source records and timestamp below.';}
+ catch(error){status.textContent=error.message||'Unable to load Montra data. Check the address and try again.';}
+ finally{submit.disabled=false;submit.textContent='Load Montra data ↗';}
+});
+field.addEventListener('input',()=>field.setCustomValidity(''));
+})();
+</script>
+</body></html>

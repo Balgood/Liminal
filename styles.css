@@ -1985,3 +1985,20 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
 .montra-intelligence-panel .token-result-footer{align-items:flex-end}
 .montra-intelligence-panel .token-result-footer small{max-width:600px}
 @media(max-width:560px){.montra-intelligence-panel .token-result-footer{align-items:stretch;flex-direction:column}.montra-intelligence-panel .token-result-footer .research-primary{width:100%}}
+
+/* Dedicated Montra Intelligence workspace */
+.montra-workspace-console{min-width:0}
+.montra-lookup-status{margin-top:14px;padding:12px 14px;border:1px solid rgba(112,238,228,.16);border-radius:10px;background:rgba(9,15,28,.48);color:rgba(232,239,255,.72);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.montra-lookup-results{margin-top:14px;min-width:0}
+.montra-data-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.montra-data-count{min-width:0;padding:12px;border:1px solid rgba(112,238,228,.14);border-radius:10px;background:rgba(8,13,25,.48)}
+.montra-data-count strong,.montra-data-count small{display:block;overflow-wrap:anywhere}
+.montra-data-count strong{font-size:20px;color:#f4f2ff}
+.montra-data-count small{margin-top:4px;color:rgba(224,230,247,.6);font-size:11px}
+.montra-raw-sections{display:grid;gap:9px;margin-top:12px}
+.montra-raw-sections details{min-width:0;border:1px solid rgba(173,151,255,.18);border-radius:10px;background:rgba(9,12,25,.58);overflow:hidden}
+.montra-raw-sections summary{padding:13px 15px;cursor:pointer;color:#e9e4ff;font-size:13px;font-weight:600}
+.montra-raw-sections pre{max-width:100%;max-height:340px;margin:0;padding:14px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:rgba(222,232,249,.78);font-size:11px;line-height:1.55;border-top:1px solid rgba(173,151,255,.12)}
+.montra-workspace-note{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding-top:14px;border-top:1px solid rgba(173,151,255,.14);font-size:12px;line-height:1.6;color:rgba(229,233,247,.65)}
+.montra-workspace-note strong{flex:0 0 auto;color:#70eee4}
+@media(max-width:600px){.montra-data-counts{grid-template-columns:1fr}.montra-workspace-note{display:block}.montra-workspace-note strong{display:block;margin-bottom:4px}}
