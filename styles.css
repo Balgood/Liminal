@@ -1977,3 +1977,11 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
 .inline-select-option.is-selected{background:rgba(255,119,196,.1);color:#ffb3dc}
 .inline-select-option.is-selected:after{content:"✓";margin-left:auto;padding-left:10px;color:#70eee4}
 @media(max-width:560px){.inline-select-options{max-height:220px}.inline-select-trigger{min-height:44px}}
+
+/* Montra live intelligence extension */
+.montra-intelligence-panel{margin-top:16px;padding:clamp(15px,3vw,22px);border:1px solid rgba(112,238,228,.25);border-radius:14px;background:linear-gradient(145deg,rgba(10,34,42,.58),rgba(12,14,30,.78));min-width:0}
+.montra-intelligence-panel .token-result-heading{margin-bottom:16px}
+.montra-intelligence-panel .token-metrics-grid{margin:0 0 14px}
+.montra-intelligence-panel .token-result-footer{align-items:flex-end}
+.montra-intelligence-panel .token-result-footer small{max-width:600px}
+@media(max-width:560px){.montra-intelligence-panel .token-result-footer{align-items:stretch;flex-direction:column}.montra-intelligence-panel .token-result-footer .research-primary{width:100%}}
