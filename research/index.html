@@ -41,11 +41,32 @@ function renderTokenResearch(payload){
  tokenResults.hidden=false;
  document.getElementById('analyzeTokenSnapshot').addEventListener('click',()=>{const data=currentTokenResearch;const token=data.token;openInLiminal('Analyze this Elysium token using the following DexScreener snapshot. Treat it as a timestamped market-data snapshot, not a security audit. Token: '+token.name+' ('+token.symbol+'), contract: '+token.address+'. Price USD: '+token.priceUsd+'. 24h change: '+token.change24h+'%. Liquidity USD: '+token.liquidityUsd+'. 24h volume USD: '+token.volume24h+'. Market cap: '+token.marketCap+'. FDV: '+token.fdv+'. Indexed pools: '+JSON.stringify(data.pools)+'. Data fetched at: '+data.fetchedAt+'. Explain what is and is not supported by these figures, identify missing evidence (holders, ownership, contract permissions, verified source code, taxes, honeypot checks, audit), and ask for additional primary sources. Do not infer safety from market data.');});
 }
+
+async function loadMontraIntelligence(address){
+ const response=await fetch('/api/montra-intelligence?address='+encodeURIComponent(address),{headers:{Accept:'application/json'},cache:'no-store'});
+ const payload=await response.json();
+ if(!response.ok)throw new Error(payload.error||'Montra data is unavailable.');
+ const t=payload.token?.token||payload.token||{};
+ const holderData=payload.holders||{};
+ const tradeData=payload.trades||{};
+ const candleData=payload.candles||{};
+ const holderRows=Array.isArray(holderData.holders)?holderData.holders:Array.isArray(holderData)?holderData:[];
+ const tradeRows=Array.isArray(tradeData.trades)?tradeData.trades:Array.isArray(tradeData)?tradeData:[];
+ const candleRows=Array.isArray(candleData.candles)?candleData.candles:Array.isArray(candleData)?candleData:[];
+ const top10=holderData.top10Pct??holderData.top10_pct??null;
+ const holderCount=t.holders??holderData.count??null;
+ const summary='<section class="montra-intelligence-panel"><div class="token-result-heading"><div><span class="console-index">MONTRA INDEXER · ON-CHAIN MARKET DATA</span><h3>'+escapeHtml(t.name||t.symbol||'Montra token')+' <small>'+escapeHtml(t.symbol||'')+'</small></h3><p class="token-result-address">'+escapeHtml(t.address||address)+'</p></div><span class="token-result-source">MONTRA API</span></div><div class="token-metrics-grid"><div><small>MONTRA PRICE</small><strong>'+formatUsd(t.priceUsd??t.price)+'</strong></div><div><small>MARKET CAP</small><strong>'+formatUsd(t.marketCapUsd??t.marketCap)+'</strong></div><div><small>24H VOLUME</small><strong>'+formatUsd(t.volume24hUsd??t.volume24h)+'</strong></div><div><small>HOLDERS</small><strong>'+(holderCount==null?'—':Number(holderCount).toLocaleString('en-US'))+'</strong></div><div><small>SWAPS</small><strong>'+(t.swaps==null?'—':Number(t.swaps).toLocaleString('en-US'))+'</strong></div><div><small>TOP 10 SHARE</small><strong>'+(top10==null?'—':Number(top10).toFixed(2)+'%')+'</strong></div></div><div class="token-result-footer"><small>Source: Montra public indexer · '+new Date(payload.fetchedAt).toLocaleString()+'<br>Supplementary reads: '+holderRows.length+' holder records · '+tradeRows.length+' recent trades · '+candleRows.length+' hourly candles. Missing sub-endpoints are shown as unavailable. Indexer data is not a contract audit.</small><button type="button" id="analyzeMontraSnapshot" class="research-primary">Analyze Montra data ↗</button></div></section>';
+ tokenResults.insertAdjacentHTML('beforeend',summary);
+ document.getElementById('analyzeMontraSnapshot').addEventListener('click',()=>{
+  const promptText='Analyze this Elysium token using a timestamped Montra public indexer snapshot. This is indexed data, not an audit or a guarantee of current on-chain state.\nFetched: '+payload.fetchedAt+'\nToken record: '+JSON.stringify(t)+'\nHolder response: '+JSON.stringify(holderData)+'\nRecent trades response: '+JSON.stringify(tradeData)+'\nHourly candles response: '+JSON.stringify(candleData)+'\nIndexer health: '+JSON.stringify(payload.indexer)+'.\nSeparate confirmed indexed fields from interpretation and unknowns. Examine holder concentration only if the endpoint provides the relevant percentages, trade flow, volume, liquidity, and price history. Flag missing or null fields. Do not infer contract safety, ownership renunciation, taxes, honeypot status, or audit status from market/indexer data.';
+  openInLiminal(promptText);
+ });
+}
 document.getElementById('tokenForm').addEventListener('submit',async event=>{
  event.preventDefault();const field=document.getElementById('tokenAddress');const address=field.value.trim();
  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){field.setCustomValidity('Enter a valid EVM contract address.');field.reportValidity();return;}field.setCustomValidity('');
  tokenSubmit.disabled=true;tokenSubmit.textContent='Loading token data…';tokenResults.hidden=false;tokenResults.innerHTML='<p class="token-result-loading">Fetching indexed Elysium market data…</p>';
- try{const response=await fetch('/api/token-intelligence?chain=elysium&address='+encodeURIComponent(address),{headers:{Accept:'application/json'},cache:'no-store'});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Token data is unavailable.');renderTokenResearch(payload);}
+ try{const response=await fetch('/api/token-intelligence?chain=elysium&address='+encodeURIComponent(address),{headers:{Accept:'application/json'},cache:'no-store'});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Token data is unavailable.');renderTokenResearch(payload);try{await loadMontraIntelligence(address);}catch(montraError){const note=document.createElement('p');note.className='token-result-error';note.textContent='Montra indexer: '+(montraError.message||'additional data unavailable')+'. DexScreener snapshot remains available.';tokenResults.append(note);}}
  catch(error){tokenResults.innerHTML='<p class="token-result-error">'+escapeHtml(error.message||'Unable to load token data.')+'</p>';}
  finally{tokenSubmit.disabled=false;tokenSubmit.textContent='Prepare research ↗';}
 });
