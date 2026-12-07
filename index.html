@@ -28,10 +28,6 @@
 </div>
 <div class="composer-shell"><div class="composer-glow"></div><div class="composer">
 <textarea id="prompt" rows="2" placeholder="Ask what you haven't asked yet…" aria-label="Message Liminal"></textarea>
-<div class="contract-entry" id="contractEntry" hidden>
-<input id="contractAddressInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Paste contract address (0x…)" aria-label="Contract address">
-<button id="addContractAddress" type="button">Add</button>
-</div>
 <div class="composer-bar">
 <button class="tool" id="attach" type="button" title="Attach files">＋ Attach</button><input id="fileInput" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.ts,.jsx,.tsx,.py,.yaml,.yml,.xml,.log,.sql,.sh" multiple hidden><div class="attachment-list" id="attachmentList" aria-live="polite" hidden></div>
 <div class="model-picker" id="modelPicker">
@@ -54,7 +50,7 @@
 <span class="tool-spacer"></span>
 <label class="toggle"><input type="checkbox" checked><span class="switch"></span> Private</label>
 <label class="toggle" title="Do not save this conversation to your account history"><input type="checkbox" id="temporaryMode"><span class="switch"></span> Temporary</label>
-<button class="contract-button" id="contractButton" type="button" aria-label="Add contract address" aria-expanded="false" aria-controls="contractEntry" title="Add contract address" hidden>CA</button>
+<a class="contract-button" id="contractButton" href="https://montramarkets.xyz/token/0xfe22ab7dac54acd7b12cf39e2a0b7c86b196241f" target="_blank" rel="noopener noreferrer" aria-label="Open Liminal token on Montra Markets" title="0xfe22ab7dac54acd7b12cf39e2a0b7c86b196241f">CA</a>
 <button class="stop-generation" id="stopGeneration" type="button" hidden>Stop</button><button class="send" id="send" aria-label="Send message" disabled>↑</button>
 </div></div><div class="composer-caption">Your space, your pace.</div></div>
 <div class="chat-workspace-tools" id="chatWorkspaceTools" hidden><span>CONVERSATION</span><button id="exportConversation" type="button">Export chat</button></div><div class="chat-output" id="chatOutput" aria-live="polite"></div>
