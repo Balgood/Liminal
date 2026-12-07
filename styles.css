@@ -1299,6 +1299,10 @@ img.auth-logo{
   border-radius:9px;
   background:var(--surface-2);
   color:var(--text);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
   font:650 10px var(--font-ui);
   letter-spacing:.04em;
   transition:border-color .18s ease,background .18s ease;
