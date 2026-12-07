@@ -292,6 +292,12 @@ window.addEventListener('liminal:open-conversation',async event=>{
 });
 window.addEventListener('liminal:new-conversation',()=>{resetChatView();prompt.focus();});
 window.addEventListener('liminal:auth-ready',()=>{if(!history.length)restoreLocalHistory();});
+if(window.LiminalAuth?.ready&&typeof window.LiminalAuth.ready.then==='function'){
+ window.LiminalAuth.ready.then(()=>{if(!history.length)restoreLocalHistory();}).catch(()=>restoreLocalHistory());
+}
+window.addEventListener('pagehide',persistLocalHistory);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistLocalHistory();});
+
 
 
 // Montra × FOMO ecosystem research entry points
