@@ -150,37 +150,6 @@ async function submit(text=prompt.value,options={}){
     isBusy=false;activeController=null;$('#stopGeneration').hidden=true;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
   }
 }
-const contractButton=$('#contractButton'),contractEntry=$('#contractEntry'),contractAddressInput=$('#contractAddressInput');
-function closeContractEntry(){
-  contractEntry.hidden=true;
-  contractButton.setAttribute('aria-expanded','false');
-}
-contractButton.addEventListener('click',()=>{
-  const opening=contractEntry.hidden;
-  contractEntry.hidden=!opening;
-  contractButton.setAttribute('aria-expanded',String(opening));
-  if(opening)contractAddressInput.focus();
-  else contractAddressInput.value='';
-});
-function addContractAddress(){
-  const address=contractAddressInput.value.trim();
-  if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-    notify('Enter a valid EVM contract address.');
-    contractAddressInput.focus();
-    return;
-  }
-  const instruction='Please research this contract address: '+address+'. Identify the network and token if verifiable, assess available contract and market evidence, and clearly distinguish verified facts from unknowns. Do not invent live price, liquidity, volume, holder, or trading data.';
-  prompt.value=prompt.value.trim()?prompt.value.trim()+'\n\n'+instruction:instruction;
-  resize();
-  closeContractEntry();
-  contractAddressInput.value='';
-  prompt.focus();
-}
-$('#addContractAddress').addEventListener('click',addContractAddress);
-contractAddressInput.addEventListener('keydown',event=>{
-  if(event.key==='Enter'){event.preventDefault();addContractAddress();}
-  if(event.key==='Escape'){closeContractEntry();}
-});
 send.addEventListener('click',()=>submit());
 $('#stopGeneration').addEventListener('click',()=>{if(activeController){activeController.abort();notify('Response generation stopped.');}});
 $('#exportConversation').addEventListener('click',()=>{if(!history.length){notify('There is no conversation to export.');return;}const content=history.map(item=>(item.role==='user'?'You':'Liminal')+'\n'+item.content).join('\n\n');const blob=new Blob([content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='liminal-conversation.txt';link.click();URL.revokeObjectURL(url);});
