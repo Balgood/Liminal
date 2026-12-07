@@ -277,6 +277,12 @@ window.addEventListener('liminal:open-conversation',async event=>{
  temporaryMode=false;temporaryToggle.checked=false;
  try{
   const messages=await window.LiminalAuth.getMessages(id);
+  // A newly-created/partially-saved database conversation can be empty.
+  // Never let that empty response erase a locally recovered conversation.
+  if(!Array.isArray(messages)||messages.length===0){
+   if(history.length)return;
+   if(restoreLocalHistory())return;
+  }
   history.splice(0,history.length,...messages.map(x=>({role:x.role,content:x.content,created_at:x.created_at})));
   output.innerHTML='';
   messages.forEach(x=>{
@@ -296,6 +302,7 @@ if(window.LiminalAuth?.ready&&typeof window.LiminalAuth.ready.then==='function')
  window.LiminalAuth.ready.then(()=>{if(!history.length)restoreLocalHistory();}).catch(()=>restoreLocalHistory());
 }
 window.addEventListener('pagehide',persistLocalHistory);
+window.addEventListener('beforeunload',persistLocalHistory);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistLocalHistory();});
 
 
