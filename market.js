@@ -20,9 +20,37 @@ const officialEl=id=>document.getElementById(id);
 function shortAddress(value){const s=String(value||'');return s.length>18?s.slice(0,10)+'…'+s.slice(-8):s||'—';}
 async function loadOfficialToken(){
  try{
-  const response=await fetch('/api/official-token?pair='+encodeURIComponent(officialPair),{headers:{Accept:'application/json'},cache:'no-store'});
-  const payload=await response.json();
-  if(!response.ok)throw new Error(payload.error||'Official token data is temporarily unavailable.');
+  let payload=null;
+  let proxyError=null;
+  try{
+   const response=await fetch('/api/official-token?pair='+encodeURIComponent(officialPair),{headers:{Accept:'application/json'},cache:'no-store'});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||'Worker market feed unavailable.');
+   payload=data;
+  }catch(error){proxyError=error;}
+  if(!payload){
+   const response=await fetch('https://api.dexscreener.com/latest/dex/pairs/elysium/'+encodeURIComponent(officialPair),{headers:{Accept:'application/json'},cache:'no-store'});
+   if(!response.ok)throw new Error('DexScreener returned HTTP '+response.status+'.');
+   const data=await response.json();
+   const pairs=Array.isArray(data.pairs)?data.pairs:[];
+   const pair=pairs.find(item=>String(item.pairAddress||'').toLowerCase()===officialPair.toLowerCase()&&String(item.chainId||'').toLowerCase()==='elysium')||pairs.find(item=>String(item.pairAddress||'').toLowerCase()===officialPair.toLowerCase())||pairs[0];
+   if(!pair)throw new Error('DexScreener did not return this Elysium pair.');
+   payload={token:{
+    name:pair.baseToken?.name||'',
+    symbol:pair.baseToken?.symbol||'',
+    address:pair.baseToken?.address||'',
+    pairAddress:pair.pairAddress||officialPair,
+    dexId:pair.dexId||'',
+    priceUsd:pair.priceUsd||null,
+    change24h:pair.priceChange?.h24,
+    volume24h:pair.volume?.h24,
+    liquidityUsd:pair.liquidity?.usd,
+    marketCap:pair.marketCap,
+    fdv:pair.fdv,
+    imageUrl:pair.info?.imageUrl||null,
+    pairUrl:pair.url||'https://dexscreener.com/elysium/'+officialPair
+   }};
+  }
   const token=payload.token||{};
   officialEl('officialTokenName').textContent=token.name||'Liminal';
   officialEl('officialTokenSymbol').textContent=token.symbol?'($'+String(token.symbol).replace('$','')+')':'';
