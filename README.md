@@ -12,7 +12,7 @@ A responsive AI workspace and intelligence hub deployed on Cloudflare Workers.
 - Conversation search, rename, delete, edit, regenerate, and export controls.
 - Research, Montra Intelligence, Social Intelligence, and Ecosystem workspaces.
 - Elysium token market snapshots through DexScreener and indexed token data through the Montra public API.
-- Request validation and a basic per-IP chat rate limit.
+- Bounded JSON request bodies, input validation, dedicated per-IP rate limits for chat, auth, research data, and market discovery, and generic server-side error responses.
 
 ## Cloudflare configuration
 
@@ -21,7 +21,10 @@ The Worker entry point is `worker.js`. Static assets are served from the reposit
 Required bindings and variables:
 
 - `AI`: Cloudflare Workers AI binding.
-- `CHAT_LIMITER`: configured rate-limit binding.
+- `CHAT_LIMITER`: chat rate limit, 8 requests per minute per IP.
+- `API_LIMITER`: public research-data endpoints, 30 requests per minute per IP and endpoint.
+- `AUTH_LIMITER`: authentication proxy, 10 requests per minute per IP.
+- `MARKET_LIMITER`: Elysium market discovery, 6 requests per minute per IP.
 - `SUPABASE_URL`: Supabase project URL.
 - `SUPABASE_ANON_KEY`: Supabase publishable/anon key. This is intended for client-facing use and is protected by Supabase Row Level Security; never use a service-role key here.
 - `DEEPSEEK_API_KEY` is not used by the current Worker implementation.
