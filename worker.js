@@ -73,7 +73,7 @@ export default {
     }
 
     const ip = clientIp(request);
-    const publicDataPaths = ["/api/montra-intelligence", "/api/token-intelligence", "/api/elysium-chart"];
+    const publicDataPaths = ["/api/montra-intelligence", "/api/token-intelligence", "/api/elysium-chart", "/api/official-token"];
     if (request.method === "GET" && publicDataPaths.includes(url.pathname)) {
       const limited = await enforceLimit(env.API_LIMITER, ip + ":" + url.pathname);
       if (limited) return limited;
@@ -125,6 +125,46 @@ export default {
         return response;
       } catch (error) {
         return json({ error: "Unable to connect to the Montra public indexer." }, 502);
+      }
+    }
+
+    if (url.pathname === "/api/official-token" && request.method === "GET") {
+      const pairAddress = (url.searchParams.get("pair") || "").trim();
+      if (!/^0x[a-fA-F0-9]{64}$/.test(pairAddress)) return json({ error: "A valid Elysium pair identifier is required." }, 400);
+      const cacheKey = new Request(new URL("/api/official-token?pair=" + pairAddress.toLowerCase(), url.origin).toString());
+      const cached = await caches.default.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch("https://api.dexscreener.com/latest/dex/pairs/elysium/" + pairAddress, {
+          headers: { "accept": "application/json" },
+          signal: AbortSignal.timeout(6500)
+        });
+        if (!upstream.ok) return json({ error: upstream.status === 404 ? "The official token pair is not indexed by DexScreener yet." : "Official token market data is temporarily unavailable." }, upstream.status === 404 ? 404 : 502);
+        const payload = await upstream.json();
+        const pairs = Array.isArray(payload.pairs) ? payload.pairs : [];
+        const pair = pairs.find(item => String(item.chainId).toLowerCase() === "elysium") || pairs[0];
+        if (!pair) return json({ error: "No Elysium market pair was returned by DexScreener." }, 404);
+        const token = {
+          name: pair.baseToken?.name || "",
+          symbol: pair.baseToken?.symbol || "",
+          address: pair.baseToken?.address || "",
+          pairAddress: pair.pairAddress || pairAddress,
+          dexId: pair.dexId || "",
+          priceUsd: pair.priceUsd || null,
+          change24h: Number(pair.priceChange?.h24) || 0,
+          volume24h: Number(pair.volume?.h24) || 0,
+          liquidityUsd: Number(pair.liquidity?.usd) || 0,
+          marketCap: Number(pair.marketCap) || 0,
+          fdv: Number(pair.fdv) || 0,
+          imageUrl: pair.info?.imageUrl || null,
+          pairUrl: pair.url || "https://dexscreener.com/elysium/" + pairAddress
+        };
+        const response = json({ network: "Elysium", source: "DexScreener", fetchedAt: new Date().toISOString(), token });
+        response.headers.set("cache-control", "public, max-age=30, s-maxage=30");
+        await caches.default.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "Unable to retrieve official token data from DexScreener." }, 502);
       }
     }
 
