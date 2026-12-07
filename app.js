@@ -5,6 +5,30 @@ function placeComposerAfterChat(){if(!conversationLayout){composerShell.parentNo
 let model='Liminal Core',toastTimer,isBusy=false,activeController=null;
 const history=[];
 let activeConversationId=null,temporaryMode=false,pendingEdit=null;
+const LOCAL_HISTORY_KEY='liminal_last_conversation_v1';
+function persistLocalHistory(){
+ if(temporaryMode||!history.length)return;
+ try{localStorage.setItem(LOCAL_HISTORY_KEY,JSON.stringify({savedAt:new Date().toISOString(),messages:history.slice(-40)}));}catch{}
+}
+function restoreLocalHistory(){
+ if(temporaryMode||history.length)return false;
+ try{
+  const saved=JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY)||'null');
+  if(!Array.isArray(saved?.messages)||!saved.messages.length)return false;
+  const valid=saved.messages.filter(item=>item&&['user','assistant'].includes(item.role)&&typeof item.content==='string');
+  if(!valid.length)return false;
+  history.splice(0,history.length,...valid);
+  output.innerHTML='';
+  valid.forEach((item,index)=>{
+   const row=addMessage(item.content,item.role==='user'?'user':'assistant');
+   if(item.role==='user')addUserActions(row,item.content,item.created_at||null);
+   else addAssistantActions(row,item.content,index===valid.length-1);
+  });
+  output.classList.add('visible');$('#chatWorkspaceTools').hidden=false;
+  if(!conversationLayout)placeComposerAfterChat();
+  return true;
+ }catch{return false;}
+}
 const temporaryToggle=$('#temporaryMode');
 const fileInput=$('#fileInput'),attachmentList=$('#attachmentList');
 let attachments=[];
@@ -65,6 +89,7 @@ async function submit(text=prompt.value,options={}){
   if(!skipUser){
     const userRow=addMessage(displayText,'user');
     history.push({role:'user',content:messageContent});
+    persistLocalHistory();
     if(!temporaryMode){
       const savedAt=await window.LiminalAuth?.saveMessage('user',messageContent,model);
       addUserActions(userRow,messageContent,savedAt);
@@ -109,11 +134,12 @@ async function submit(text=prompt.value,options={}){
     }
     if(!answer)throw new Error('Liminal did not return a response. Please try again.');
     history.push({role:'assistant',content:answer});
+    persistLocalHistory();
     addAssistantActions(assistantRow,answer);
     if(!temporaryMode)await window.LiminalAuth?.saveMessage('assistant',answer,model);
   }catch(error){
     if(error.name==='AbortError'){
-      if(answer){history.push({role:'assistant',content:answer});addAssistantActions(assistantRow,answer);if(!temporaryMode)await window.LiminalAuth?.saveMessage('assistant',answer,model);}
+      if(answer){history.push({role:'assistant',content:answer});persistLocalHistory();addAssistantActions(assistantRow,answer);if(!temporaryMode)await window.LiminalAuth?.saveMessage('assistant',answer,model);}
       else{assistantRow.remove();if(!skipUser)history.pop();}
     }else{
       assistantRow.remove();if(!skipUser)history.pop();
@@ -193,7 +219,7 @@ modelPickerOptions.querySelectorAll('[data-model]').forEach(option=>{
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modelPickerOptions.hidden)closeModelPicker();});
 
 function resetChatView(){
-  history.length=0;pendingEdit=null;output.innerHTML='';output.classList.remove('visible');$('#chatWorkspaceTools').hidden=true;
+  history.length=0;pendingEdit=null;try{localStorage.removeItem(LOCAL_HISTORY_KEY);}catch{}output.innerHTML='';output.classList.remove('visible');$('#chatWorkspaceTools').hidden=true;
   attachments=[];renderAttachments();activeConversationId=null;
   if(conversationLayout){
     composerShell.parentNode.insertBefore(composerShell,output);
@@ -265,6 +291,7 @@ window.addEventListener('liminal:open-conversation',async event=>{
  catch(error){notify(error.message||'Could not open conversation.');}
 });
 window.addEventListener('liminal:new-conversation',()=>{resetChatView();prompt.focus();});
+window.addEventListener('liminal:auth-ready',()=>{if(!history.length)restoreLocalHistory();});
 
 
 // Montra × FOMO ecosystem research entry points
