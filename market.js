@@ -24,32 +24,8 @@ async function loadOfficialToken(){
   const payload=await response.json();
   if(!response.ok)throw new Error(payload.error||'Official token data is temporarily unavailable.');
   const token=payload.token||{};
-  const name=token.name||'Liminal';
-  const symbol=token.symbol?'(
- if(loading)return;
- loading=true;refreshButton.disabled=true;refreshButton.classList.add('is-loading');statusEl.textContent='Updating market data';
- try{
-  const response=await fetch('/api/elysium-market',{headers:{Accept:'application/json'},cache:'no-store'});
-  const payload=await response.json();
-  if(!response.ok)throw new Error(payload.error||'Market data is temporarily unavailable.');
-  render(payload.tokens);
- }catch(error){
-  statusEl.textContent='Market feed unavailable';errorEl.hidden=false;errorEl.textContent=error.message||'Unable to load market data.';
-  if(!rows.querySelector('tr'))rows.innerHTML='<tr><td colspan="7" class="market-empty">Market data is temporarily unavailable.</td></tr>';
- }finally{loading=false;refreshButton.disabled=false;refreshButton.classList.remove('is-loading');}
-}
-const menuToggle=document.getElementById('menuToggle');
-const siteNav=document.getElementById('siteNav');
-if(menuToggle&&siteNav){
- menuToggle.addEventListener('click',()=>{const open=siteNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
- siteNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{siteNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}));
-}
-refreshButton.addEventListener('click',loadMarket);
-loadMarket();
-setInterval(loadMarket,60000);
-+token.symbol.replace(/^\$/,'')+')':'';
-  officialEl('officialTokenName').textContent=name;
-  officialEl('officialTokenSymbol').textContent=symbol;
+  officialEl('officialTokenName').textContent=token.name||'Liminal';
+  officialEl('officialTokenSymbol').textContent=token.symbol?'($'+String(token.symbol).replace('$','')+')':'';
   officialEl('officialTokenPair').textContent=(token.dexId?token.dexId+' · ':'')+'Elysium · DexScreener';
   officialEl('officialTokenAddress').textContent='Token: '+shortAddress(token.address||token.pairAddress||officialPair);
   officialEl('officialTokenPrice').textContent=money(token.priceUsd);
@@ -61,11 +37,17 @@ setInterval(loadMarket,60000);
   officialEl('officialTokenLiquidity').textContent=compact(token.liquidityUsd);
   officialEl('officialTokenMarketCap').textContent=compact(token.marketCap||token.fdv);
   officialEl('officialTokenStatus').textContent='LIVE PAIR';
-  const link=officialEl('officialTokenLink');
-  link.href=token.pairUrl||'https://dexscreener.com/elysium/'+officialPair;
+  officialEl('officialTokenLink').href=token.pairUrl||'https://dexscreener.com/elysium/'+officialPair;
   const mark=officialEl('officialTokenMark');
+  mark.textContent='L';
   if(token.imageUrl){
-   mark.innerHTML='<img src="'+esc(token.imageUrl)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove();this.textContent=\'L\'">';
+   const image=document.createElement('img');
+   image.alt='';
+   image.referrerPolicy='no-referrer';
+   image.onerror=()=>{image.remove();};
+   image.src=token.imageUrl;
+   mark.textContent='';
+   mark.appendChild(image);
   }
  }catch(error){
   officialEl('officialTokenStatus').textContent='DATA UNAVAILABLE';
@@ -92,6 +74,7 @@ if(menuToggle&&siteNav){
  menuToggle.addEventListener('click',()=>{const open=siteNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
  siteNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{siteNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}));
 }
-refreshButton.addEventListener('click',loadMarket);
+refreshButton.addEventListener('click',()=>{loadMarket();loadOfficialToken();});
 loadMarket();
-setInterval(loadMarket,60000);
+loadOfficialToken();
+setInterval(()=>{loadMarket();loadOfficialToken();},60000);
