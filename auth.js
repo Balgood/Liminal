@@ -32,7 +32,8 @@ api.ready=(async()=>{
  }catch(error){throw new Error('Unable to load authentication configuration.');}
  if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Supabase configuration is unavailable.');
  const saved=savedSession();
- if(saved?.access_token&&saved?.user){storeSession(saved);updateAccountButton(saved.user);await loadConversations();}
+ if(saved?.access_token&&saved?.user){storeSession(saved);updateAccountButton(saved.user);await loadConversations();if(conversationCache[0]){activeId=conversationCache[0].id;window.dispatchEvent(new CustomEvent('liminal:open-conversation',{detail:{id:activeId}}));}}
+ window.dispatchEvent(new Event('liminal:auth-ready'));
  return true;
 })().catch(error=>{console.error('Liminal auth initialization:',error);accountButton.title='Sign-in is not ready';return false;});
 async function applySession(session){
