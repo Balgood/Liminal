@@ -35,7 +35,7 @@ api.ready=(async()=>{
  if(saved?.access_token&&saved?.user){storeSession(saved);updateAccountButton(saved.user);await loadConversations();if(conversationCache[0]){activeId=conversationCache[0].id;window.dispatchEvent(new CustomEvent('liminal:open-conversation',{detail:{id:activeId}}));}}
  window.dispatchEvent(new Event('liminal:auth-ready'));
  return true;
-})().catch(error=>{console.error('Liminal auth initialization:',error);accountButton.title='Sign-in is not ready';return false;});
+})().catch(error=>{console.error('Liminal auth initialization:',error);accountButton.title='Sign-in is not ready';window.dispatchEvent(new Event('liminal:auth-ready'));return false;});
 async function applySession(session){
  user=session?.user||null;api.accessToken=session?.access_token||null;
  if(session)storeSession(session);else storeSession(null);
