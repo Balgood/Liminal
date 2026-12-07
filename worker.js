@@ -1,7 +1,40 @@
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
-  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+  headers: {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "x-frame-options": "DENY"
+  }
 });
+
+const clientIp = request => request.headers.get("CF-Connecting-IP") || "unknown";
+
+async function enforceLimit(binding, key, message) {
+  if (!binding) return json({ error: "Request protection is not configured." }, 503);
+  try {
+    const { success } = await binding.limit({ key });
+    return success ? null : json({ error: message || "Too many requests. Please wait and try again." }, 429);
+  } catch {
+    return json({ error: "Request protection is temporarily unavailable. Please try again shortly." }, 503);
+  }
+}
+
+async function readJsonBody(request, maxBytes) {
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (declaredLength > maxBytes) return { response: json({ error: "The request body is too large." }, 413) };
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) return { response: json({ error: "Content-Type must be application/json." }, 415) };
+  let raw;
+  try { raw = await request.text(); } catch { return { response: json({ error: "Unable to read the request body." }, 400) }; }
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) return { response: json({ error: "The request body is too large." }, 413) };
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return { response: json({ error: "The request body must be a JSON object." }, 400) };
+    return { value, raw };
+  } catch { return { response: json({ error: "Invalid request format." }, 400) }; }
+}
 
 export default {
   async fetch(request, env) {
@@ -13,6 +46,17 @@ export default {
 
     if (url.pathname === "/api/health" && request.method === "GET") {
       return json({ ok: true, workers_ai_ready: Boolean(env.AI) });
+    }
+
+    const ip = clientIp(request);
+    const publicDataPaths = ["/api/montra-intelligence", "/api/token-intelligence", "/api/elysium-chart"];
+    if (request.method === "GET" && publicDataPaths.includes(url.pathname)) {
+      const limited = await enforceLimit(env.API_LIMITER, ip + ":" + url.pathname);
+      if (limited) return limited;
+    }
+    if (request.method === "GET" && url.pathname === "/api/elysium-market") {
+      const limited = await enforceLimit(env.MARKET_LIMITER, ip + ":elysium-market", "Market data is being requested too frequently. Please wait before refreshing.");
+      if (limited) return limited;
     }
 
 
@@ -56,7 +100,7 @@ export default {
         await caches.default.put(cacheKey, response.clone());
         return response;
       } catch (error) {
-        return json({ error: "Unable to connect to the Montra public indexer.", detail: String(error?.message || error).slice(0, 160) }, 502);
+        return json({ error: "Unable to connect to the Montra public indexer." }, 502);
       }
     }
 
@@ -113,7 +157,7 @@ export default {
         await caches.default.put(cacheKey, response.clone());
         return response;
       } catch (error) {
-        return json({ error: "Unable to retrieve token data from DexScreener.", detail: String(error?.message || error).slice(0, 160) }, 502);
+        return json({ error: "Unable to retrieve token data from DexScreener." }, 502);
       }
     }
 
@@ -136,7 +180,7 @@ export default {
         await caches.default.put(cacheKey, response.clone());
         return response;
       } catch (error) {
-        return json({ error: "Unable to load historical chart data.", detail: String(error?.message || error).slice(0, 160) }, 502);
+        return json({ error: "Unable to load historical chart data." }, 502);
       }
     }
 
@@ -207,12 +251,14 @@ export default {
         response.headers.set("cache-control", "no-store, no-cache, must-revalidate");
         return response;
       } catch (error) {
-        return json({ error: "Unable to retrieve Elysium market data from DexScreener.", detail: String(error?.message || error).slice(0, 200) }, 502);
+        return json({ error: "Unable to retrieve Elysium market data from DexScreener." }, 502);
       }
     }
 
     if (url.pathname.startsWith("/api/auth/")) {
       if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      const authLimited = await enforceLimit(env.AUTH_LIMITER, ip + ":auth", "Too many authentication attempts. Please wait before trying again.");
+      if (authLimited) return authLimited;
       const origin = request.headers.get("Origin");
       if (origin && origin !== url.origin) return json({ error: "Origin not allowed." }, 403);
       if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ error: "Supabase is not configured." }, 503);
@@ -221,12 +267,15 @@ export default {
       const allowed = authPath === "signup" || authPath === "logout" || (authPath === "token" && ["password","refresh_token"].includes(url.searchParams.get("grant_type")));
       if (!allowed) return json({ error: "This authentication endpoint is not allowed." }, 404);
 
+      const parsed = await readJsonBody(request, 16000);
+      if (parsed.response) return parsed.response;
+
       const target = (env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL) + "/auth/v1/" + authPath + url.search;
       const headers = new Headers({ "apikey": env.SUPABASE_ANON_KEY, "content-type": "application/json" });
       const authorization = request.headers.get("Authorization");
       if (authorization && authorization.startsWith("Bearer ")) headers.set("Authorization", authorization);
       try {
-        const upstream = await fetch(target, { method: "POST", headers, body: await request.text() });
+        const upstream = await fetch(target, { method: "POST", headers, body: parsed.raw, signal: AbortSignal.timeout(20000) });
         return new Response(upstream.body, {
           status: upstream.status,
           headers: {
@@ -235,7 +284,7 @@ export default {
           }
         });
       } catch (error) {
-        return json({ error: "The Worker could not connect to Supabase Auth.", detail: String(error?.message || error).slice(0, 240) }, 502);
+        return json({ error: "The Worker could not connect to Supabase Auth." }, 502);
       }
     }
 
@@ -252,11 +301,8 @@ export default {
       return json({ error: "Origin not allowed." }, 403);
     }
 
-    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
-    if (env.CHAT_LIMITER) {
-      const { success } = await env.CHAT_LIMITER.limit({ key: clientIp });
-      if (!success) return json({ error: "Too many requests. Please wait a moment and try again." }, 429);
-    }
+    const chatLimited = await enforceLimit(env.CHAT_LIMITER, ip, "Too many chat requests. Please wait a moment and try again.");
+    if (chatLimited) return chatLimited;
 
     // Chat access is public; authentication is optional and only used for saved history.
 
@@ -264,15 +310,9 @@ export default {
       return json({ error: "Cloudflare Workers AI is not connected. Check the AI binding in your Worker settings." }, 503);
     }
 
-    const length = Number(request.headers.get("content-length") || 0);
-    if (length > 50000) return json({ error: "The message is too large." }, 413);
-
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return json({ error: "Invalid request format." }, 400);
-    }
+    const parsed = await readJsonBody(request, 50000);
+    if (parsed.response) return parsed.response;
+    const body = parsed.value;
 
     if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 20) {
       return json({ error: "Invalid conversation history." }, 400);
@@ -285,10 +325,13 @@ export default {
       }
     ];
 
+    let totalMessageCharacters = 0;
     for (const item of body.messages) {
       if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string" || !item.content.trim() || item.content.length > 12000) {
         return json({ error: "Invalid message content." }, 400);
       }
+      totalMessageCharacters += item.content.length;
+      if (totalMessageCharacters > 40000) return json({ error: "The conversation context is too large. Please shorten the messages and try again." }, 413);
       messages.push({ role: item.role, content: item.content });
     }
 
@@ -311,13 +354,15 @@ export default {
         headers: {
           "content-type": "text/event-stream; charset=utf-8",
           "cache-control": "no-cache, no-transform",
-          "x-content-type-options": "nosniff"
+          "x-content-type-options": "nosniff",
+          "referrer-policy": "no-referrer",
+          "x-frame-options": "DENY"
         }
       });
     } catch (error) {
       return json({
         error: "Cloudflare Workers AI could not process the request. Check your daily quota or model availability.",
-        detail: String(error?.message || error).slice(0, 400)
+        
       }, 502);
     }
   }
