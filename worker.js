@@ -26,9 +26,33 @@ async function readJsonBody(request, maxBytes) {
   if (declaredLength > maxBytes) return { response: json({ error: "The request body is too large." }, 413) };
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.toLowerCase().includes("application/json")) return { response: json({ error: "Content-Type must be application/json." }, 415) };
-  let raw;
-  try { raw = await request.text(); } catch { return { response: json({ error: "Unable to read the request body." }, 400) }; }
-  if (new TextEncoder().encode(raw).byteLength > maxBytes) return { response: json({ error: "The request body is too large." }, 413) };
+  let raw = "";
+  try {
+    const reader = request.body?.getReader();
+    if (reader) {
+      const chunks = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel();
+          return { response: json({ error: "The request body is too large." }, 413) };
+        }
+        chunks.push(value);
+      }
+      const bytes = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      raw = new TextDecoder().decode(bytes);
+    }
+  } catch {
+    return { response: json({ error: "Unable to read the request body." }, 400) };
+  }
   try {
     const value = JSON.parse(raw);
     if (!value || typeof value !== "object" || Array.isArray(value)) return { response: json({ error: "The request body must be a JSON object." }, 400) };
@@ -280,11 +304,14 @@ export default {
           status: upstream.status,
           headers: {
             "content-type": upstream.headers.get("content-type") || "application/json",
-            "cache-control": "no-store"
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff",
+            "referrer-policy": "no-referrer",
+            "x-frame-options": "DENY"
           }
         });
       } catch (error) {
-        return json({ error: "The Worker could not connect to Supabase Auth." }, 502);
+        return json({ error: "The authentication service is temporarily unavailable. Please try again." }, 502);
       }
     }
 
