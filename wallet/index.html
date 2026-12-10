@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
+<meta name="description" content="Read-only wallet intelligence for Base Mainnet by Liminal.">
+<title>Wallet Intelligence — Liminal</title><link rel="icon" href="https://iili.io/oo2jPsI.png">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/wallet/wallet.css">
+</head>
+<body><div class="ambient" aria-hidden="true"></div>
+<header class="topbar wrap"><a class="brand" href="/"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a>
+<nav class="nav" id="siteNav" aria-label="Main navigation"><a href="/">Home</a><a href="/networks/">Base Intelligence</a><a href="/wallet/" aria-current="page">Wallet</a><a href="/research">Research</a><a href="/docs">Docs</a></nav>
+<div class="nav-right"><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button></div></header>
+<main class="wallet-page wrap">
+<div class="wallet-eyebrow">LIMINAL INTELLIGENCE / BASE / WALLET</div>
+<section class="wallet-heading"><div><h1>Wallet <span class="gradient">intelligence.</span></h1><p>Start with a public Base address. Liminal reads the native ETH balance from the configured RPC provider. No wallet connection or transaction signing is required.</p></div><span class="wallet-network"><i></i> BASE MAINNET · 8453</span></section>
+<section class="wallet-search-panel">
+<form id="walletForm" novalidate>
+<label for="walletAddress">PUBLIC WALLET ADDRESS</label>
+<div class="wallet-input-row"><input id="walletAddress" name="address" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" maxlength="42" aria-describedby="walletHelp"><button class="btn primary" id="lookupWallet" type="submit">Analyze wallet</button></div>
+<p id="walletHelp">Read-only lookup. Only public onchain data is requested.</p>
+</form>
+</section>
+<section class="wallet-result" id="walletResult" aria-live="polite" hidden>
+<div class="wallet-result-head"><div><span class="result-kicker">NATIVE ASSET BALANCE</span><h2 id="balanceValue">—</h2><span class="result-unit">ETH</span></div><span class="result-state" id="resultState">Verified RPC data</span></div>
+<div class="wallet-details"><div><span>WALLET</span><strong id="resultAddress">—</strong></div><div><span>NETWORK</span><strong>Base Mainnet</strong></div><div><span>CHAIN ID</span><strong>8453</strong></div><div><span>SOURCE</span><strong>Base JSON-RPC</strong></div><div><span>WEI</span><strong id="weiValue">—</strong></div><div><span>FETCHED</span><strong id="fetchedAt">—</strong></div></div>
+<a id="baseScanLink" class="wallet-explorer" href="#" target="_blank" rel="noopener noreferrer">View address on BaseScan ↗</a>
+</section>
+<div class="wallet-message" id="walletMessage" role="status">Wallet lookup is ready. Provider availability will be checked when you submit an address.</div>
+<p class="wallet-disclaimer">This is an early read-only module. Transaction history, token holdings, labels and risk signals are not available yet. Data appears only when the Base RPC provider is configured and verified; unavailable data is never represented as zero.</p>
+</main>
+<footer class="footer wrap"><a class="brand footer-brand" href="/"><img class="brand-logo" src="https://iili.io/oo2jPsI.png" alt=""><span class="brand-name">LIMINAL</span></a><span>© 2026 Liminal. See beyond the chain.</span><div class="footer-links"><a href="/docs">Docs</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></footer>
+<script src="/wallet/wallet.js" defer></script></body></html>
