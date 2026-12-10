@@ -9,6 +9,26 @@
         registry.providerStatus === "unconfigured" ? "Not configured" : registry.providerStatus;
       document.getElementById("registryState").textContent =
         base && base.status === "connected" ? "Base integration verified" : "Base integration not connected";
+      fetch("/api/v1/health", { headers: { accept: "application/json" } })
+        .then(async response => ({ response, data: await response.json() }))
+        .then(({ response, data }) => {
+          const provider = document.getElementById("providerStatus");
+          const state = document.getElementById("registryState");
+          if (data.providerStatus === "connected" && response.ok) {
+            provider.textContent = "Connected";
+            state.textContent = "Base RPC verified · chain ID " + data.chainId;
+          } else if (data.providerStatus === "unconfigured") {
+            provider.textContent = "Not configured";
+            state.textContent = "Base RPC not configured";
+          } else {
+            provider.textContent = "Unavailable";
+            state.textContent = "Base RPC health check failed";
+          }
+        })
+        .catch(() => {
+          document.getElementById("providerStatus").textContent = "Unknown";
+          document.getElementById("registryState").textContent = "Base RPC health check unavailable";
+        });
       if (!base) throw new Error("Base registry entry missing");
 
       const card = document.createElement("article");
