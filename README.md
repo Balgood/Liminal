@@ -13,6 +13,7 @@ A responsive AI workspace and intelligence hub deployed on Cloudflare Workers.
 - Research, Montra Intelligence, Social Intelligence, and Ecosystem workspaces.
 - Base Intelligence foundation with a single-network registry and RPC health verification API.
 - Read-only Wallet Intelligence page with verified Base native ETH balance lookup (requires `BASE_RPC_URL`).
+- Read-only Contract Intelligence page for deployed bytecode and common ERC-20 metadata on Base.
 - Existing Elysium token market snapshots through DexScreener and indexed token data through the Montra public API (legacy integrations; not Base data).
 - Bounded JSON request bodies, input validation, dedicated per-IP rate limits for chat, auth, research data, and market discovery, and generic server-side error responses.
 
@@ -38,6 +39,9 @@ Base RPC health endpoints:
 - `GET /api/v1/health` — verifies that `BASE_RPC_URL` responds with Base chain ID 8453.
 - `GET /api/v1/base/block/latest` — returns the latest Base block summary.
 - `GET /api/v1/base/wallet/{address}` — returns the wallet's native ETH balance as exact decimal strings.
+- `GET /api/v1/base/contract/{address}` — checks deployed bytecode and reads common ERC-20 `name`, `symbol`, `decimals` and `totalSupply` methods when supported.
+
+The `/contracts/` page is a read-only inspection aid, not a security audit. It does not assess honeypots, ownership risk, source verification or contract safety.
 
 The `/wallet/` page provides a read-only address lookup. It does not connect to injected wallets or request signatures. Transaction history, token holdings and behavioral analysis are not implemented yet.
 
