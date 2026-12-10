@@ -60,6 +60,36 @@ async function readJsonBody(request, maxBytes) {
   } catch { return { response: json({ error: "Invalid request format." }, 400) }; }
 }
 
+async function checkBaseRpc(rpcUrl) {
+  let endpoint;
+  try {
+    endpoint = new URL(rpcUrl);
+    if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.hash) {
+      return { ok: false, reason: "invalid_configuration" };
+    }
+  } catch {
+    return { ok: false, reason: "invalid_configuration" };
+  }
+  try {
+    const response = await fetch(endpoint.toString(), {
+      method: "POST",
+      headers: { "content-type": "application/json", "accept": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) return { ok: false, reason: "upstream_unavailable" };
+    const payload = await response.json();
+    if (payload?.error || typeof payload?.result !== "string") return { ok: false, reason: "invalid_rpc_response" };
+    const chainId = Number.parseInt(payload.result, 16);
+    if (!Number.isSafeInteger(chainId) || chainId !== 8453) {
+      return { ok: false, reason: "wrong_network", chainId: Number.isSafeInteger(chainId) ? chainId : null };
+    }
+    return { ok: true, chainId };
+  } catch {
+    return { ok: false, reason: "upstream_unavailable" };
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -73,6 +103,53 @@ export default {
     }
 
     const ip = clientIp(request);
+
+    if (url.pathname === "/api/v1/chains") {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+      const limited = await enforceLimit(env.API_LIMITER, ip + ":v1-chains");
+      if (limited) return limited;
+      const registryResponse = await env.ASSETS.fetch(new Request(new URL("/chains.json", url.origin)));
+      if (!registryResponse.ok) return json({ error: "Network registry is unavailable." }, 503);
+      const registry = await registryResponse.json();
+      return json({
+        version: registry.version,
+        updatedAt: registry.updatedAt,
+        chains: Array.isArray(registry.chains) ? registry.chains : []
+      });
+    }
+
+    if (url.pathname === "/api/v1/health") {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+      const limited = await enforceLimit(env.API_LIMITER, ip + ":v1-health");
+      if (limited) return limited;
+      if (!env.BASE_RPC_URL) {
+        return json({
+          ok: false,
+          network: "Base Mainnet",
+          chainId: 8453,
+          providerStatus: "unconfigured",
+          checkedAt: new Date().toISOString()
+        }, 503);
+      }
+      const result = await checkBaseRpc(env.BASE_RPC_URL);
+      if (!result.ok) {
+        return json({
+          ok: false,
+          network: "Base Mainnet",
+          chainId: 8453,
+          providerStatus: "unavailable",
+          reason: result.reason,
+          checkedAt: new Date().toISOString()
+        }, 502);
+      }
+      return json({
+        ok: true,
+        network: "Base Mainnet",
+        chainId: result.chainId,
+        providerStatus: "connected",
+        checkedAt: new Date().toISOString()
+      });
+    }
     const publicDataPaths = ["/api/montra-intelligence", "/api/token-intelligence", "/api/elysium-chart", "/api/official-token"];
     if (request.method === "GET" && publicDataPaths.includes(url.pathname)) {
       const limited = await enforceLimit(env.API_LIMITER, ip + ":" + url.pathname);
