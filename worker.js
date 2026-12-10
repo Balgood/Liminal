@@ -107,6 +107,30 @@ function formatBaseUnits(value, decimals = 18) {
   return fraction ? whole.toString() + "." + fraction : whole.toString();
 }
 
+function decodeAbiString(value) {
+  if (typeof value !== "string" || !/^0x[0-9a-f]*$/i.test(value)) return null;
+  const hex = value.slice(2);
+  try {
+    if (hex.length >= 128) {
+      const offset = Number(BigInt("0x" + hex.slice(0, 64)));
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1024) return null;
+      const lengthStart = offset * 2;
+      if (lengthStart + 64 > hex.length) return null;
+      const length = Number(BigInt("0x" + hex.slice(lengthStart, lengthStart + 64)));
+      if (!Number.isSafeInteger(length) || length < 0 || length > 1024) return null;
+      const bytes = hex.slice(lengthStart + 64, lengthStart + 64 + length * 2);
+      if (bytes.length !== length * 2) return null;
+      return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes.match(/.{2}/g) || [], byte => Number.parseInt(byte, 16))).replace(/\0/g, "").trim() || null;
+    }
+    if (hex.length === 64) {
+      const bytes = hex.replace(/(00)+$/i, "");
+      if (!bytes) return null;
+      return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes.match(/.{2}/g) || [], byte => Number.parseInt(byte, 16))).trim() || null;
+    }
+  } catch {}
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -193,6 +217,62 @@ export default {
           gasLimit: block.gasLimit || null,
           gasUsed: block.gasUsed || null,
           transactionCount: Array.isArray(block.transactions) ? block.transactions.length : null
+        }
+      });
+    }
+
+    const contractMatch = url.pathname.match(/^\\/api\\/v1\\/base\\/contract\\/(0x[a-fA-F0-9]{40})$/);
+    if (url.pathname.startsWith("/api/v1/base/contract/")) {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+      if (!contractMatch) return json({ error: "Enter a valid EVM contract address." }, 400);
+      const limited = await enforceLimit(env.API_LIMITER, ip + ":v1-base-contract");
+      if (limited) return limited;
+      if (!env.BASE_RPC_URL) return json({ error: "Base RPC provider is not configured.", providerStatus: "unconfigured" }, 503);
+      const health = await checkBaseRpc(env.BASE_RPC_URL);
+      if (!health.ok) return json({ error: "Base RPC provider is unavailable or misconfigured.", providerStatus: "unavailable" }, 502);
+      const address = contractMatch[1];
+      const codeResult = await callBaseRpc(env.BASE_RPC_URL, "eth_getCode", [address, "latest"]);
+      if (!codeResult.ok || typeof codeResult.result !== "string" || !/^0x[0-9a-f]*$/i.test(codeResult.result)) {
+        return json({ error: "Contract bytecode is temporarily unavailable." }, 502);
+      }
+      const bytecode = codeResult.result;
+      const isContract = bytecode !== "0x";
+      const metadata = { name: null, symbol: null, decimals: null, totalSupplyRaw: null, totalSupply: null };
+      if (isContract) {
+        const calls = [
+          ["name", "0x06fdde03"],
+          ["symbol", "0x95d89b41"],
+          ["decimals", "0x313ce567"],
+          ["totalSupply", "0x18160ddd"]
+        ];
+        const results = await Promise.all(calls.map(async ([key, data]) => ({
+          key,
+          result: await callBaseRpc(env.BASE_RPC_URL, "eth_call", [{ to: address, data }, "latest"])
+        })));
+        const values = Object.fromEntries(results.map(item => [item.key, item.result.ok ? item.result.result : null]));
+        metadata.name = decodeAbiString(values.name);
+        metadata.symbol = decodeAbiString(values.symbol);
+        if (typeof values.decimals === "string" && /^0x[0-9a-f]+$/i.test(values.decimals)) {
+          const decimals = Number.parseInt(values.decimals, 16);
+          metadata.decimals = Number.isInteger(decimals) && decimals >= 0 && decimals <= 255 ? decimals : null;
+        }
+        if (typeof values.totalSupply === "string" && /^0x[0-9a-f]+$/i.test(values.totalSupply)) {
+          const raw = BigInt(values.totalSupply).toString();
+          metadata.totalSupplyRaw = raw;
+          if (metadata.decimals !== null && metadata.decimals <= 36) metadata.totalSupply = formatBaseUnits(raw, metadata.decimals);
+        }
+      }
+      return json({
+        network: "Base Mainnet",
+        chainId: 8453,
+        address,
+        source: "configured Base JSON-RPC provider",
+        fetchedAt: new Date().toISOString(),
+        contract: {
+          isContract,
+          bytecodeBytes: isContract ? Math.max(0, (bytecode.length - 2) / 2) : 0,
+          standard: metadata.symbol !== null || metadata.name !== null || metadata.decimals !== null ? "ERC-20 compatible metadata detected" : null,
+          metadata
         }
       });
     }
