@@ -2322,3 +2322,17 @@ body{
   .ambient:after{opacity:.27}
 }
 @media(prefers-reduced-motion:reduce){.ambient:before{animation:none}}
+
+
+/* FINAL GLOBAL OVERRIDE: Blackhole Space on every page. */
+.ambient,
+.ambient.vice-city-ambient{
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(5,8,19,.04),transparent 48%),
+    radial-gradient(ellipse at 50% 100%,rgba(25,43,86,.12),transparent 65%),
+    linear-gradient(180deg,#03040a 0%,#070a16 52%,#03040a 100%) !important;
+  background-attachment:fixed !important;
+}
+@media(max-width:760px){
+  .ambient,.ambient.vice-city-ambient{background-attachment:scroll !important}
+}
