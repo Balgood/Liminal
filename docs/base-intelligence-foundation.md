@@ -20,7 +20,8 @@ The `chains.json` registry is intentionally limited to Base. Other networks are 
 - The main navigation labels this destination as Base Intelligence.
 - Provider status remains `unconfigured` until the RPC health check passes; Base is marked `planned` in the registry.
 - `/wallet/` provides a read-only address lookup for native ETH balance after provider verification.
-- Transaction history, token holdings, behavioral analysis, token intelligence and contract analysis are not implemented yet.
+- `/contracts/` checks deployed bytecode and common ERC-20 metadata through read-only RPC calls.
+- Transaction history, token holdings, behavioral analysis, token indexing and security auditing are not implemented yet.
 
 ## Product modules
 
@@ -52,6 +53,8 @@ The Worker now exposes:
 - `GET /api/v1/health` — checks the configured RPC endpoint by requesting `eth_chainId` and accepts only chain ID `8453`.
 - `GET /api/v1/base/block/latest` — returns the latest block header summary and transaction count.
 - `GET /api/v1/base/wallet/{address}` — returns the native ETH balance as exact wei and decimal ETH strings.
+- `GET /api/v1/base/contract/{address}` — reads deployed bytecode and common ERC-20 metadata methods (`name`, `symbol`, `decimals`, `totalSupply`) where supported.
+- `/contracts/` — read-only contract inspection UI; this is not a security audit.
 - `/wallet/` — read-only wallet lookup UI; no wallet connection or signing.
 
 Configure the provider endpoint as a Cloudflare Worker secret named `BASE_RPC_URL`. Do not put provider URLs containing API credentials in `wrangler.jsonc`, frontend code or Git. From the project root, set it with:
