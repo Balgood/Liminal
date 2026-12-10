@@ -1,0 +1,57 @@
+# Base Intelligence foundation
+
+## Product scope
+
+Liminal's current onchain intelligence scope is Base Mainnet only.
+
+- Network: Base Mainnet
+- Namespace: `eip155`
+- Chain ID: `8453`
+- Native currency: `ETH`
+- Explorer: [BaseScan](https://basescan.org)
+- Adapter family: EVM
+
+The `chains.json` registry is intentionally limited to Base. Other networks are out of scope and should not appear in product navigation, dashboards or roadmap claims unless the product direction changes.
+
+## Current implementation slice
+
+- `chains.json` is the canonical Base network identity and readiness registry.
+- `/networks/` is the Base Intelligence status page.
+- The main navigation labels this destination as Base Intelligence.
+- Provider status remains `unconfigured`; Base is marked `planned`.
+- No live wallet, transaction, token or market indexing is claimed.
+
+## Product modules
+
+1. **Overview** — verified network activity and key ecosystem signals.
+2. **Wallet Intelligence** — wallet profile, balances, activity and behavioral summaries.
+3. **Token Intelligence** — token metadata, liquidity, holders and risk signals.
+4. **Contract Intelligence** — contract verification, permissions and interaction analysis.
+5. **Market Intelligence** — price, liquidity, volume and market-structure context.
+6. **AI Research** — evidence-linked explanations and due-diligence reports.
+7. **Watchlists & Alerts** — user-defined wallet, token and contract monitoring.
+
+## Data and integration rules
+
+- Select a Base RPC/indexing provider based on reliability, historical depth, rate limits, latency and pricing.
+- Keep provider credentials in Cloudflare Worker secrets; never expose them in browser code.
+- Add Worker-side provider health checks and timeouts before labeling the integration connected.
+- Use chain-qualified identifiers and preserve source, timestamp and confidence/provenance metadata.
+- Represent token quantities and financial values as decimal strings; do not use JavaScript floating-point values for financial arithmetic.
+- Distinguish verified onchain facts, indexed data, estimates and AI interpretation.
+- Never replace unavailable data with fabricated zero values.
+- Validate inputs, rate-limit expensive routes, cache only suitable public data and return safe errors.
+- Add Supabase persistence only with explicit user-scoped Row Level Security policies.
+
+## Delivery sequence
+
+1. Configure a Base provider adapter and `/api/v1/health` verification.
+2. Add normalized Base block, transaction and wallet read APIs.
+3. Add token and contract intelligence using verified sources.
+4. Add market data with timestamps, source attribution and stale-data handling.
+5. Add evidence-linked AI research, then watchlists and alerts.
+6. Enable each module only after integration tests and production health checks pass.
+
+## Deployment safety
+
+This branch changes only the additive registry, Base status page, navigation label and this documentation. It does not modify Worker routing, authentication, chat, Supabase schema, secrets or Cloudflare bindings. Review and merge remain separate from deployment.
