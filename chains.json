@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-10",
+  "providerStatus": "unconfigured",
+  "chains": [
+    {
+      "id": "base",
+      "name": "Base Mainnet",
+      "namespace": "eip155",
+      "chainId": "8453",
+      "nativeCurrency": "ETH",
+      "explorer": "https://basescan.org",
+      "status": "planned",
+      "adapter": "evm",
+      "networkType": "L2",
+      "note": "Base is the sole supported network in the current Liminal roadmap. RPC access and indexing are not configured yet."
+    }
+  ]
+}
