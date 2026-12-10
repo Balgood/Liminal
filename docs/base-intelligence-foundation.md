@@ -43,9 +43,24 @@ The `chains.json` registry is intentionally limited to Base. Other networks are 
 - Validate inputs, rate-limit expensive routes, cache only suitable public data and return safe errors.
 - Add Supabase persistence only with explicit user-scoped Row Level Security policies.
 
+## Base RPC health API
+
+The Worker now exposes:
+
+- `GET /api/v1/chains` — serves the canonical Base registry.
+- `GET /api/v1/health` — checks the configured RPC endpoint by requesting `eth_chainId` and accepts only chain ID `8453`.
+
+Configure the provider endpoint as a Cloudflare Worker secret named `BASE_RPC_URL`. Do not put provider URLs containing API credentials in `wrangler.jsonc`, frontend code or Git. From the project root, set it with:
+
+```sh
+npx wrangler secret put BASE_RPC_URL
+```
+
+The health endpoint returns `providerStatus: unconfigured` when the secret is absent, `unavailable` when the endpoint fails or reports the wrong chain, and `connected` only after a successful Base chain-ID check. It does not expose the endpoint or upstream error details. The health route is rate-limited and uses a five-second timeout.
+
 ## Delivery sequence
 
-1. Configure a Base provider adapter and `/api/v1/health` verification.
+1. Configure a Base provider adapter and verify `/api/v1/health`.
 2. Add normalized Base block, transaction and wallet read APIs.
 3. Add token and contract intelligence using verified sources.
 4. Add market data with timestamps, source attribution and stale-data handling.
