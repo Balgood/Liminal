@@ -35,6 +35,8 @@ Base RPC health endpoints:
 
 - `GET /api/v1/chains` — returns the Base network registry.
 - `GET /api/v1/health` — verifies that `BASE_RPC_URL` responds with Base chain ID 8453.
+- `GET /api/v1/base/block/latest` — returns the latest Base block summary.
+- `GET /api/v1/base/wallet/{address}` — returns the wallet's native ETH balance as exact decimal strings.
 
 Set the provider endpoint as a Worker secret (never commit it):
 
