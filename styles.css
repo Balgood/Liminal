@@ -2210,3 +2210,115 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
     max-height:min(42vh,240px);
   }
 }
+
+
+/* Global black-hole cosmos — shared by every Liminal page */
+:root{
+  --bg:#03040a;
+  --surface:rgba(10,13,24,.82);
+  --surface-2:rgba(16,20,34,.86);
+  --line:rgba(164,190,255,.14);
+}
+html,body{background-color:#03040a}
+body{
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 44%,rgba(18,28,58,.28),transparent 72%),
+    radial-gradient(ellipse 70% 55% at 12% 82%,rgba(27,52,105,.13),transparent 72%),
+    radial-gradient(ellipse 55% 48% at 92% 14%,rgba(87,37,104,.12),transparent 70%),
+    linear-gradient(180deg,#03040a 0%,#070a16 52%,#03040a 100%);
+  background-attachment:fixed;
+}
+.ambient{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(5,8,19,.04),transparent 48%),
+    radial-gradient(ellipse at 50% 100%,rgba(25,43,86,.12),transparent 65%);
+}
+/* The accretion disk: a luminous, tilted ring around a perfectly dark core. */
+.ambient:before{
+  content:"";
+  position:absolute;
+  width:min(76vw,760px);
+  height:min(76vw,760px);
+  min-width:340px;
+  min-height:340px;
+  left:50%;
+  top:clamp(110px,18vh,210px);
+  transform:translateX(-50%) rotateX(68deg) rotateZ(-17deg);
+  transform-origin:center;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 50%,#010207 0 17%,rgba(1,2,8,.99) 18% 21%,transparent 22%),
+    conic-gradient(from 12deg,
+      transparent 0deg,
+      rgba(74,123,255,.12) 35deg,
+      rgba(114,166,255,.92) 67deg,
+      rgba(225,237,255,.95) 78deg,
+      rgba(132,99,255,.72) 96deg,
+      rgba(18,35,86,.18) 128deg,
+      transparent 158deg,
+      rgba(255,133,81,.12) 204deg,
+      rgba(255,177,115,.82) 235deg,
+      rgba(255,226,194,.9) 247deg,
+      rgba(165,112,255,.52) 265deg,
+      transparent 310deg,
+      transparent 360deg);
+  -webkit-mask:radial-gradient(ellipse,transparent 0 19%,#000 25% 39%,transparent 56%);
+  mask:radial-gradient(ellipse,transparent 0 19%,#000 25% 39%,transparent 56%);
+  filter:blur(8px) drop-shadow(0 0 24px rgba(111,151,255,.42));
+  opacity:.72;
+  animation:blackhole-orbit 48s linear infinite;
+}
+.ambient:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:.38;
+  background-image:
+    radial-gradient(1px 1px at 8% 17%,rgba(225,235,255,.9) 50%,transparent 100%),
+    radial-gradient(1px 1px at 19% 68%,rgba(177,202,255,.8) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 31% 32%,rgba(255,255,255,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 43% 83%,rgba(186,203,255,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 58% 13%,rgba(255,255,255,.85) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 72% 54%,rgba(199,214,255,.9) 50%,transparent 100%),
+    radial-gradient(1px 1px at 86% 27%,rgba(255,255,255,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 93% 79%,rgba(177,202,255,.8) 50%,transparent 100%);
+  background-size:310px 260px,370px 330px,430px 390px,510px 440px,390px 350px,470px 410px,360px 320px,530px 470px;
+  background-repeat:repeat;
+  mask-image:linear-gradient(to bottom,black 0%,rgba(0,0,0,.85) 65%,transparent 100%);
+}
+@keyframes blackhole-orbit{
+  from{transform:translateX(-50%) rotateX(68deg) rotateZ(-17deg)}
+  to{transform:translateX(-50%) rotateX(68deg) rotateZ(343deg)}
+}
+/* Keep page content legible above the cosmic artwork. */
+.topbar{
+  background:linear-gradient(90deg,rgba(3,5,12,.55),rgba(8,12,25,.64),rgba(3,5,12,.55));
+  border-bottom-color:rgba(164,190,255,.12);
+  backdrop-filter:blur(20px);
+}
+.hero:before,.page-section:before{
+  background:radial-gradient(ellipse,rgba(73,110,205,.12),rgba(123,76,171,.045) 42%,transparent 72%);
+}
+.composer,.feature,.info-card,.legal-copy,.contact-panel,.manifesto{
+  background:linear-gradient(145deg,rgba(13,18,34,.88),rgba(5,8,17,.88));
+  border-color:rgba(164,190,255,.16);
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 20px 70px rgba(0,0,0,.24);
+  backdrop-filter:blur(20px);
+}
+.section,.footer{border-color:rgba(164,190,255,.10)}
+@media(max-width:760px){
+  .ambient:before{
+    width:min(112vw,600px);
+    height:min(112vw,600px);
+    top:clamp(125px,20vh,190px);
+    opacity:.58;
+    filter:blur(10px) drop-shadow(0 0 20px rgba(111,151,255,.35));
+  }
+  .ambient:after{opacity:.27}
+}
+@media(prefers-reduced-motion:reduce){.ambient:before{animation:none}}
