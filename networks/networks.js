@@ -87,16 +87,36 @@
     if (blockFetchedAt) blockFetchedAt.textContent = "No verified block data available";
   };
 
-  fetch("/api/v1/base/block/latest", { headers: { accept: "application/json" }, cache: "no-store" })
-    .then(async response => ({ response, data: await response.json().catch(() => ({})) }))
-    .then(({ response, data }) => {
+  let blockRequestInFlight = false;
+  let blockRetryTimer = null;
+  let blockRetryAttempt = 0;
+  const fetchLatestBlock = async () => {
+    if (blockRequestInFlight || document.visibilityState === "hidden") return;
+    blockRetryTimer = null;
+    blockRequestInFlight = true;
+    if (blockState) blockState.textContent = "Fetching latest Base block…";
+    try {
+      const response = await fetch("/api/v1/base/block/latest", {
+        headers: { accept: "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
       if (!response.ok || data.chainId !== 8453 || !data.block) {
+        const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+        if (retryable && blockRetryAttempt < 4) {
+          const delay = Math.min(1000 * (2 ** blockRetryAttempt), 12000);
+          blockRetryAttempt += 1;
+          if (blockState) blockState.textContent = "RPC busy · retrying automatically…";
+          blockRetryTimer = setTimeout(fetchLatestBlock, delay);
+          return;
+        }
         const label = data.providerStatus === "unconfigured" || response.status === 503
           ? "Provider not configured"
           : response.status === 429 ? "Rate limited" : "Data unavailable";
         renderBlockUnavailable(label);
         return;
       }
+      blockRetryAttempt = 0;
       const block = data.block;
       const values = [
         ["BLOCK HEIGHT", typeof block.number === "string" ? BigInt(block.number).toLocaleString("en-US") : "Unavailable"],
@@ -115,8 +135,32 @@
       });
       blockState.textContent = "Base RPC verified";
       blockFetchedAt.textContent = data.fetchedAt ? "Updated " + new Date(data.fetchedAt).toLocaleTimeString() : "Live RPC response";
-    })
-    .catch(() => renderBlockUnavailable("Data unavailable"));
+    } catch {
+      if (blockRetryAttempt < 4) {
+        const delay = Math.min(1000 * (2 ** blockRetryAttempt), 12000);
+        blockRetryAttempt += 1;
+        if (blockState) blockState.textContent = "Connection interrupted · retrying automatically…";
+        blockRetryTimer = setTimeout(fetchLatestBlock, delay);
+      } else {
+        renderBlockUnavailable("Data unavailable");
+      }
+    } finally {
+      blockRequestInFlight = false;
+    }
+  };
+
+  fetchLatestBlock();
+  window.setInterval(() => {
+    if (!blockRetryTimer) fetchLatestBlock();
+  }, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      if (blockRetryTimer) clearTimeout(blockRetryTimer);
+      blockRetryTimer = null;
+      blockRetryAttempt = 0;
+      fetchLatestBlock();
+    }
+  });
 
   const menu = document.getElementById("menuToggle");
   const nav = document.getElementById("siteNav");
