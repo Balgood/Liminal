@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;600;700;800&family=Oxanium:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:dark;--bg:#08090d;--surface:#101219;--surface-2:#151821;--line:rgba(255,255,255,.09);--muted:#858b9a;--text:#f4f4f8;--violet:#c1aaff;--mint:#9ce9df;--max:1120px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}button,a,textarea{font:inherit}button{color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 18%,rgba(128,94,202,.14),transparent 35%),radial-gradient(ellipse at 88% 80%,rgba(54,145,139,.09),transparent 32%),#08090d}.ambient:before{content:"";position:absolute;width:500px;height:500px;top:-380px;left:calc(50% - 250px);border-radius:50%;background:#8869d7;filter:blur(110px);opacity:.16}
 .wrap{width:min(var(--max),calc(100% - 48px));margin:auto}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.055);position:relative;z-index:5}.brand{display:flex;align-items:center;gap:11px}.mark{width:29px;height:29px;position:relative;display:grid;place-items:center}.mark:before,.mark:after{content:"";position:absolute;border:1.5px solid #c7b6ff;border-radius:8px;width:17px;height:17px;transform:rotate(45deg)}.mark:after{width:9px;height:9px;border-color:var(--mint);transform:rotate(-45deg)}.brand-name{font:800 16px Manrope,sans-serif;letter-spacing:.2em}.brand-beta{font:9px 'DM Mono',monospace;color:#858b9a;letter-spacing:.12em;margin-left:2px}.nav{display:flex;align-items:center;gap:29px;color:#a2a7b4;font-size:12px}.nav a{transition:color .2s}.nav a:hover{color:white}.nav-right{display:flex;align-items:center;gap:10px}.btn{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:10px;padding:10px 15px;font-size:11px;transition:.2s}.btn:hover{border-color:rgba(193,170,255,.45);background:rgba(193,170,255,.08)}.btn.primary{color:#11121a;background:linear-gradient(110deg,#c8b4ff,#9ce9df);border:0;font-weight:700}.btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.menu-toggle{display:none;background:none;border:0;font-size:21px;color:#d9dce6}
@@ -2136,3 +2136,33 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
   .hero.conversation-active{padding-top:24px}
 }
 @media(max-height:650px){.terminal-shell{max-height:66vh}}
+
+
+/* Liminal global anime / Neo-Tokyo visual identity */
+:root{--bg:#080a14;--surface:#101525;--surface-2:#151c30;--line:rgba(255,255,255,.10);--muted:#9aa6bf;--text:#f4f5ff;--violet:#ff8fcf;--mint:#73efff;--anime-pink:#ff78c8;--anime-cyan:#70eaff;--anime-lilac:#b9a0ff;--font-ui:'M PLUS 1p',sans-serif;--font-display:'Oxanium','M PLUS 1p',sans-serif}
+html{background:var(--bg)}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(255,105,190,.075),transparent 30%),radial-gradient(ellipse at 88% 24%,rgba(76,208,255,.075),transparent 32%),linear-gradient(145deg,#080a14 0%,#0b1020 52%,#090b17 100%);color:var(--text);font-family:var(--font-ui)!important;letter-spacing:.005em}
+body,button,input,textarea,select,.btn,.nav,.feature-nav,.composer,.chat-output,.page-main,.contract-page,.wallet-page,.network-page,.report-studio,.legal-copy{font-family:var(--font-ui)!important}
+h1,h2,h3,h4,.intelligence-title,.brand-name,.section-kicker,.eyebrow,.contract-eyebrow,.wallet-eyebrow,.network-eyebrow,.console-status,.summary-label,.terminal-title,.terminal-live,.page-title{font-family:var(--font-display)!important;letter-spacing:.025em}
+h1{letter-spacing:-.025em}h2,h3{letter-spacing:0}.brand-name{font-weight:800;letter-spacing:.16em}
+.topbar{border-bottom-color:rgba(112,234,255,.13)}
+.nav a:hover,.feature-nav a:hover{color:var(--anime-cyan)}
+.nav a[aria-current=page],.feature-nav a.active{color:#fff;text-shadow:0 0 16px rgba(112,234,255,.35)}
+.ambient{background:radial-gradient(ellipse at 15% 18%,rgba(255,105,190,.13),transparent 34%),radial-gradient(ellipse at 86% 78%,rgba(64,205,255,.11),transparent 33%),linear-gradient(135deg,rgba(8,10,20,.1),rgba(8,10,20,.42))}
+.ambient:before{background:linear-gradient(135deg,var(--anime-pink),var(--anime-cyan));opacity:.12}
+.ambient:after{content:"";position:absolute;inset:0;opacity:.16;background-image:linear-gradient(118deg,transparent 0 47%,rgba(112,234,255,.12) 47.1%,transparent 47.35%),linear-gradient(118deg,transparent 0 72%,rgba(255,120,200,.10) 72.1%,transparent 72.3%);background-size:420px 420px,560px 560px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+.gradient{background:linear-gradient(100deg,#fff0fa 0%,#ff8fcf 38%,#b9a0ff 68%,#70eaff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.primary,.btn-workspace,.send{background:linear-gradient(110deg,#ff8fcf 0%,#c0a5ff 52%,#70eaff 100%);color:#0b0d18;border:0;font-weight:800;box-shadow:0 7px 24px rgba(255,120,200,.13)}
+.btn.primary:hover,.btn-workspace:hover,.send:hover{filter:brightness(1.09);box-shadow:0 8px 28px rgba(112,234,255,.2)}
+.btn,.composer,.contract-search,.wallet-search-panel,.report-studio,.contact-panel,.network-summary,.feature-card,.legal-copy,.terminal-shell{border-color:rgba(185,160,255,.18)}
+.composer:focus-within,.contract-search:focus-within,.wallet-search-panel:focus-within{border-color:rgba(112,234,255,.55);box-shadow:0 0 0 3px rgba(112,234,255,.07),0 18px 65px rgba(0,0,0,.3)}
+.terminal-shell{background:linear-gradient(150deg,rgba(18,19,39,.97),rgba(8,13,27,.98));border-color:rgba(112,234,255,.22);box-shadow:0 24px 90px rgba(0,0,0,.42),0 0 38px rgba(185,160,255,.07),inset 0 1px rgba(255,255,255,.045)}
+.terminal-header{background:linear-gradient(90deg,rgba(255,120,200,.055),rgba(112,234,255,.045));border-bottom-color:rgba(112,234,255,.16)}
+.terminal-title{color:#e9e6ff}.terminal-prompt-mark,.terminal-live i{color:var(--anime-cyan)}.terminal-live{color:#8cf5e4}
+.composer-shell{background:rgba(9,13,27,.96)}.composer{background:linear-gradient(145deg,rgba(23,24,47,.98),rgba(12,18,34,.98));border-color:rgba(185,160,255,.24)}
+.composer-glow{background:linear-gradient(120deg,rgba(255,120,200,.48),rgba(112,234,255,.25),rgba(185,160,255,.25))}
+textarea::placeholder,input::placeholder{color:#8390ac}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid rgba(112,234,255,.78);outline-offset:3px}
+::selection{background:rgba(255,120,200,.34);color:#fff}
+@media(prefers-reduced-motion:no-preference){.ambient:before{animation:neoTokyoGlow 14s ease-in-out infinite alternate}@keyframes neoTokyoGlow{from{transform:translate3d(-3%,0,0) scale(.94)}to{transform:translate3d(4%,5%,0) scale(1.08)}}}
+@media(max-width:760px){body{background:radial-gradient(ellipse at 5% 8%,rgba(255,105,190,.065),transparent 34%),radial-gradient(ellipse at 95% 32%,rgba(76,208,255,.06),transparent 35%),#080a14}}
