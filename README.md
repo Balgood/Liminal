@@ -10,12 +10,11 @@ A responsive AI workspace and intelligence hub deployed on Cloudflare Workers.
 - Temporary mode for chats that are not written to saved conversation history.
 - Optional account sign-in and persistent conversation history through Supabase.
 - Conversation search, rename, delete, edit, regenerate, and export controls.
-- Research, Montra Intelligence, Social Intelligence, and Ecosystem workspaces.
+- Evidence-based AI Research and Social Intelligence workspaces.
 - Base Intelligence foundation with a single-network registry and RPC health verification API.
 - Read-only Wallet Intelligence page with verified Base native ETH balance lookup (requires `BASE_RPC_URL`).
 - Read-only Contract Intelligence page for deployed bytecode and common ERC-20 metadata on Base.
-- Existing Elysium token market snapshots through DexScreener and indexed token data through the Montra public API (legacy integrations; not Base data).
-- Bounded JSON request bodies, input validation, dedicated per-IP rate limits for chat, auth, research data, and market discovery, and generic server-side error responses.
+- Bounded JSON request bodies, input validation, dedicated per-IP rate limits for chat, auth, and Base API requests, and generic server-side error responses.
 
 ## Cloudflare configuration
 
@@ -27,7 +26,6 @@ Required bindings and variables:
 - `CHAT_LIMITER`: chat rate limit, 8 requests per minute per IP.
 - `API_LIMITER`: public research-data endpoints, 30 requests per minute per IP and endpoint.
 - `AUTH_LIMITER`: authentication proxy, 10 requests per minute per IP.
-- `MARKET_LIMITER`: Elysium market discovery, 6 requests per minute per IP.
 - `BASE_RPC_URL`: optional Cloudflare Worker secret containing the HTTPS Base Mainnet JSON-RPC endpoint. Required for a successful Base RPC health check.
 - `SUPABASE_URL`: Supabase project URL.
 - `SUPABASE_ANON_KEY`: Supabase publishable/anon key. This is intended for client-facing use and is protected by Supabase Row Level Security; never use a service-role key here.
@@ -69,7 +67,6 @@ Saved conversation history requires a signed-in user and a successfully configur
 - Temporary mode prevents new messages in that session from being saved through the chat UI; it is a client-side behavior, not a server-enforced privacy boundary.
 - Attachments are read as text in the browser and included in the chat request. Binary files and large files are not supported.
 - Social Intelligence workflows organize evidence supplied by the user; they do not provide a live X monitoring feed.
-- Token market and indexer snapshots are informational data, not audits or guarantees of token safety.
 - Cloudflare's basic rate limiter is an abuse guard, not a strict spending quota.
 
 Never place a private API key, Supabase service-role key, or other server secret in frontend code or commit it to GitHub.
