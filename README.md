@@ -11,7 +11,8 @@ A responsive AI workspace and intelligence hub deployed on Cloudflare Workers.
 - Optional account sign-in and persistent conversation history through Supabase.
 - Conversation search, rename, delete, edit, regenerate, and export controls.
 - Research, Montra Intelligence, Social Intelligence, and Ecosystem workspaces.
-- Elysium token market snapshots through DexScreener and indexed token data through the Montra public API.
+- Base Intelligence foundation with a single-network registry and RPC health verification API.
+- Existing Elysium token market snapshots through DexScreener and indexed token data through the Montra public API (legacy integrations; not Base data).
 - Bounded JSON request bodies, input validation, dedicated per-IP rate limits for chat, auth, research data, and market discovery, and generic server-side error responses.
 
 ## Cloudflare configuration
@@ -25,9 +26,21 @@ Required bindings and variables:
 - `API_LIMITER`: public research-data endpoints, 30 requests per minute per IP and endpoint.
 - `AUTH_LIMITER`: authentication proxy, 10 requests per minute per IP.
 - `MARKET_LIMITER`: Elysium market discovery, 6 requests per minute per IP.
+- `BASE_RPC_URL`: optional Cloudflare Worker secret containing the HTTPS Base Mainnet JSON-RPC endpoint. Required for a successful Base RPC health check.
 - `SUPABASE_URL`: Supabase project URL.
 - `SUPABASE_ANON_KEY`: Supabase publishable/anon key. This is intended for client-facing use and is protected by Supabase Row Level Security; never use a service-role key here.
 - `DEEPSEEK_API_KEY` is not used by the current Worker implementation.
+
+Base RPC health endpoints:
+
+- `GET /api/v1/chains` — returns the Base network registry.
+- `GET /api/v1/health` — verifies that `BASE_RPC_URL` responds with Base chain ID 8453.
+
+Set the provider endpoint as a Worker secret (never commit it):
+
+```sh
+npx wrangler secret put BASE_RPC_URL
+```
 
 Deploy from the repository root with:
 
