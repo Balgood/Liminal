@@ -67,6 +67,57 @@
       grid.innerHTML = '<p class="network-loading">Base network details could not be loaded. Please retry later.</p>';
     });
 
+  const blockState = document.getElementById("blockState");
+  const blockMetrics = document.getElementById("blockMetrics");
+  const blockFetchedAt = document.getElementById("blockFetchedAt");
+  const renderBlockUnavailable = (label) => {
+    if (blockState) blockState.textContent = label;
+    if (blockMetrics) {
+      blockMetrics.replaceChildren();
+      [["BLOCK HEIGHT", "Unavailable"], ["BLOCK TIME", "Unavailable"], ["TRANSACTIONS", "Unavailable"]].forEach(([title, value]) => {
+        const item = document.createElement("div");
+        const caption = document.createElement("span");
+        const strong = document.createElement("strong");
+        caption.textContent = title;
+        strong.textContent = value;
+        item.append(caption, strong);
+        blockMetrics.append(item);
+      });
+    }
+    if (blockFetchedAt) blockFetchedAt.textContent = "No verified block data available";
+  };
+
+  fetch("/api/v1/base/block/latest", { headers: { accept: "application/json" }, cache: "no-store" })
+    .then(async response => ({ response, data: await response.json().catch(() => ({})) }))
+    .then(({ response, data }) => {
+      if (!response.ok || data.chainId !== 8453 || !data.block) {
+        const label = data.providerStatus === "unconfigured" || response.status === 503
+          ? "Provider not configured"
+          : response.status === 429 ? "Rate limited" : "Data unavailable";
+        renderBlockUnavailable(label);
+        return;
+      }
+      const block = data.block;
+      const values = [
+        ["BLOCK HEIGHT", typeof block.number === "string" ? BigInt(block.number).toLocaleString("en-US") : "Unavailable"],
+        ["BLOCK TIME", block.timestamp ? new Date(block.timestamp).toLocaleString() : "Unavailable"],
+        ["TRANSACTIONS", Number.isInteger(block.transactionCount) ? block.transactionCount.toLocaleString("en-US") : "Unavailable"]
+      ];
+      blockMetrics.replaceChildren();
+      values.forEach(([title, value]) => {
+        const item = document.createElement("div");
+        const caption = document.createElement("span");
+        const strong = document.createElement("strong");
+        caption.textContent = title;
+        strong.textContent = value;
+        item.append(caption, strong);
+        blockMetrics.append(item);
+      });
+      blockState.textContent = "Base RPC verified";
+      blockFetchedAt.textContent = data.fetchedAt ? "Updated " + new Date(data.fetchedAt).toLocaleTimeString() : "Live RPC response";
+    })
+    .catch(() => renderBlockUnavailable("Data unavailable"));
+
   const menu = document.getElementById("menuToggle");
   const nav = document.getElementById("siteNav");
   if (menu && nav) menu.addEventListener("click", () => {
