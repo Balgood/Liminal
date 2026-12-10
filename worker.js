@@ -60,7 +60,7 @@ async function readJsonBody(request, maxBytes) {
   } catch { return { response: json({ error: "Invalid request format." }, 400) }; }
 }
 
-async function checkBaseRpc(rpcUrl) {
+async function callBaseRpc(rpcUrl, method, params = []) {
   let endpoint;
   try {
     endpoint = new URL(rpcUrl);
@@ -74,20 +74,37 @@ async function checkBaseRpc(rpcUrl) {
     const response = await fetch(endpoint.toString(), {
       method: "POST",
       headers: { "content-type": "application/json", "accept": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       signal: AbortSignal.timeout(5000)
     });
     if (!response.ok) return { ok: false, reason: "upstream_unavailable" };
     const payload = await response.json();
-    if (payload?.error || typeof payload?.result !== "string") return { ok: false, reason: "invalid_rpc_response" };
-    const chainId = Number.parseInt(payload.result, 16);
-    if (!Number.isSafeInteger(chainId) || chainId !== 8453) {
-      return { ok: false, reason: "wrong_network", chainId: Number.isSafeInteger(chainId) ? chainId : null };
+    if (payload?.error || !Object.prototype.hasOwnProperty.call(payload || {}, "result")) {
+      return { ok: false, reason: "invalid_rpc_response" };
     }
-    return { ok: true, chainId };
+    return { ok: true, result: payload.result };
   } catch {
     return { ok: false, reason: "upstream_unavailable" };
   }
+}
+
+async function checkBaseRpc(rpcUrl) {
+  const result = await callBaseRpc(rpcUrl, "eth_chainId");
+  if (!result.ok) return result;
+  if (typeof result.result !== "string") return { ok: false, reason: "invalid_rpc_response" };
+  const chainId = Number.parseInt(result.result, 16);
+  if (!Number.isSafeInteger(chainId) || chainId !== 8453) {
+    return { ok: false, reason: "wrong_network", chainId: Number.isSafeInteger(chainId) ? chainId : null };
+  }
+  return { ok: true, chainId };
+}
+
+function formatBaseUnits(value, decimals = 18) {
+  const amount = BigInt(value);
+  const divisor = 10n ** BigInt(decimals);
+  const whole = amount / divisor;
+  const fraction = (amount % divisor).toString().padStart(decimals, "0").replace(/0+$/, "");
+  return fraction ? whole.toString() + "." + fraction : whole.toString();
 }
 
 export default {
@@ -150,6 +167,64 @@ export default {
         checkedAt: new Date().toISOString()
       });
     }
+    if (url.pathname === "/api/v1/base/block/latest") {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+      const limited = await enforceLimit(env.API_LIMITER, ip + ":v1-base-latest-block");
+      if (limited) return limited;
+      if (!env.BASE_RPC_URL) return json({ error: "Base RPC provider is not configured." }, 503);
+      const health = await checkBaseRpc(env.BASE_RPC_URL);
+      if (!health.ok) return json({ error: "Base RPC provider is unavailable or misconfigured.", providerStatus: "unavailable" }, 502);
+      const result = await callBaseRpc(env.BASE_RPC_URL, "eth_getBlockByNumber", ["latest", false]);
+      if (!result.ok || !result.result || typeof result.result.number !== "string") {
+        return json({ error: "Latest Base block data is temporarily unavailable." }, 502);
+      }
+      const block = result.result;
+      const timestamp = Number.parseInt(block.timestamp || "0x0", 16);
+      return json({
+        network: "Base Mainnet",
+        chainId: 8453,
+        source: "configured Base JSON-RPC provider",
+        fetchedAt: new Date().toISOString(),
+        block: {
+          number: BigInt(block.number).toString(),
+          hash: block.hash || null,
+          parentHash: block.parentHash || null,
+          timestamp: Number.isSafeInteger(timestamp) ? new Date(timestamp * 1000).toISOString() : null,
+          gasLimit: block.gasLimit || null,
+          gasUsed: block.gasUsed || null,
+          transactionCount: Array.isArray(block.transactions) ? block.transactions.length : null
+        }
+      });
+    }
+
+    const walletMatch = url.pathname.match(/^\/api\/v1\/base\/wallet\/(0x[a-fA-F0-9]{40})$/);
+    if (url.pathname.startsWith("/api/v1/base/wallet/")) {
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+      if (!walletMatch) return json({ error: "Enter a valid EVM wallet address." }, 400);
+      const limited = await enforceLimit(env.API_LIMITER, ip + ":v1-base-wallet");
+      if (limited) return limited;
+      if (!env.BASE_RPC_URL) return json({ error: "Base RPC provider is not configured." }, 503);
+      const health = await checkBaseRpc(env.BASE_RPC_URL);
+      if (!health.ok) return json({ error: "Base RPC provider is unavailable or misconfigured.", providerStatus: "unavailable" }, 502);
+      const address = walletMatch[1];
+      const result = await callBaseRpc(env.BASE_RPC_URL, "eth_getBalance", [address, "latest"]);
+      if (!result.ok || typeof result.result !== "string" || !/^0x[0-9a-f]+$/i.test(result.result)) {
+        return json({ error: "Wallet balance is temporarily unavailable." }, 502);
+      }
+      const wei = BigInt(result.result);
+      return json({
+        network: "Base Mainnet",
+        chainId: 8453,
+        address,
+        source: "configured Base JSON-RPC provider",
+        fetchedAt: new Date().toISOString(),
+        balance: {
+          wei: wei.toString(),
+          eth: formatBaseUnits(wei.toString(), 18)
+        }
+      });
+    }
+
     const publicDataPaths = ["/api/montra-intelligence", "/api/token-intelligence", "/api/elysium-chart", "/api/official-token"];
     if (request.method === "GET" && publicDataPaths.includes(url.pathname)) {
       const limited = await enforceLimit(env.API_LIMITER, ip + ":" + url.pathname);
