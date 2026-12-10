@@ -1,88 +1,19 @@
 {
-  "version": 1,
+  "version": 2,
   "updatedAt": "2026-12-10",
   "providerStatus": "unconfigured",
   "chains": [
     {
-      "id": "ethereum",
-      "name": "Ethereum",
-      "namespace": "eip155",
-      "chainId": "1",
-      "nativeCurrency": "ETH",
-      "explorer": "https://etherscan.io",
-      "status": "planned",
-      "adapter": "evm"
-    },
-    {
       "id": "base",
-      "name": "Base",
+      "name": "Base Mainnet",
       "namespace": "eip155",
       "chainId": "8453",
       "nativeCurrency": "ETH",
       "explorer": "https://basescan.org",
       "status": "planned",
-      "adapter": "evm"
-    },
-    {
-      "id": "arbitrum",
-      "name": "Arbitrum One",
-      "namespace": "eip155",
-      "chainId": "42161",
-      "nativeCurrency": "ETH",
-      "explorer": "https://arbiscan.io",
-      "status": "planned",
-      "adapter": "evm"
-    },
-    {
-      "id": "optimism",
-      "name": "Optimism",
-      "namespace": "eip155",
-      "chainId": "10",
-      "nativeCurrency": "ETH",
-      "explorer": "https://optimistic.etherscan.io",
-      "status": "planned",
-      "adapter": "evm"
-    },
-    {
-      "id": "polygon",
-      "name": "Polygon PoS",
-      "namespace": "eip155",
-      "chainId": "137",
-      "nativeCurrency": "POL",
-      "explorer": "https://polygonscan.com",
-      "status": "planned",
-      "adapter": "evm"
-    },
-    {
-      "id": "bnb-chain",
-      "name": "BNB Chain",
-      "namespace": "eip155",
-      "chainId": "56",
-      "nativeCurrency": "BNB",
-      "explorer": "https://bscscan.com",
-      "status": "planned",
-      "adapter": "evm"
-    },
-    {
-      "id": "elysium",
-      "name": "Elysium",
-      "namespace": "eip155",
-      "chainId": "99901",
-      "nativeCurrency": "ELYS",
-      "explorer": null,
-      "status": "partial",
       "adapter": "evm",
-      "note": "Existing token-market integrations remain separate; general wallet and transaction indexing is not yet verified."
-    },
-    {
-      "id": "solana",
-      "name": "Solana",
-      "namespace": "solana",
-      "chainId": "mainnet-beta",
-      "nativeCurrency": "SOL",
-      "explorer": "https://solscan.io",
-      "status": "planned",
-      "adapter": "solana"
+      "networkType": "L2",
+      "note": "Base is the sole supported network in the current Liminal roadmap. RPC access and indexing are not configured yet."
     }
   ]
 }
