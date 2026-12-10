@@ -92,6 +92,7 @@
   let blockRetryAttempt = 0;
   const fetchLatestBlock = async () => {
     if (blockRequestInFlight || document.visibilityState === "hidden") return;
+    blockRetryTimer = null;
     blockRequestInFlight = true;
     if (blockState) blockState.textContent = "Fetching latest Base block…";
     try {
