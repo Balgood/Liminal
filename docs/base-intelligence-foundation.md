@@ -49,6 +49,8 @@ The Worker now exposes:
 
 - `GET /api/v1/chains` — serves the canonical Base registry.
 - `GET /api/v1/health` — checks the configured RPC endpoint by requesting `eth_chainId` and accepts only chain ID `8453`.
+- `GET /api/v1/base/block/latest` — returns the latest block header summary and transaction count.
+- `GET /api/v1/base/wallet/{address}` — returns the native ETH balance as exact wei and decimal ETH strings.
 
 Configure the provider endpoint as a Cloudflare Worker secret named `BASE_RPC_URL`. Do not put provider URLs containing API credentials in `wrangler.jsonc`, frontend code or Git. From the project root, set it with:
 
@@ -61,7 +63,7 @@ The health endpoint returns `providerStatus: unconfigured` when the secret is ab
 ## Delivery sequence
 
 1. Configure a Base provider adapter and verify `/api/v1/health`.
-2. Add normalized Base block, transaction and wallet read APIs.
+2. Expand normalized Base transaction and wallet activity read APIs. The first latest-block and native-balance read endpoints are now in place.
 3. Add token and contract intelligence using verified sources.
 4. Add market data with timestamps, source attribution and stale-data handling.
 5. Add evidence-linked AI research, then watchlists and alerts.
