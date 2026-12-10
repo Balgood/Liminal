@@ -2267,8 +2267,8 @@ body{
       rgba(165,112,255,.52) 265deg,
       transparent 310deg,
       transparent 360deg);
-  -webkit-mask:radial-gradient(ellipse,transparent 0 19%,#000 25% 39%,transparent 56%);
-  mask:radial-gradient(ellipse,transparent 0 19%,#000 25% 39%,transparent 56%);
+  -webkit-mask:radial-gradient(ellipse,#000 0 17%,transparent 18% 21%,#000 25% 39%,transparent 56%);
+  mask:radial-gradient(ellipse,#000 0 17%,transparent 18% 21%,#000 25% 39%,transparent 56%);
   filter:blur(8px) drop-shadow(0 0 24px rgba(111,151,255,.42));
   opacity:.72;
   animation:blackhole-orbit 48s linear infinite;
