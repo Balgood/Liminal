@@ -2166,3 +2166,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 ::selection{background:rgba(255,120,200,.34);color:#fff}
 @media(prefers-reduced-motion:no-preference){.ambient:before{animation:neoTokyoGlow 14s ease-in-out infinite alternate}@keyframes neoTokyoGlow{from{transform:translate3d(-3%,0,0) scale(.94)}to{transform:translate3d(4%,5%,0) scale(1.08)}}}
 @media(max-width:760px){body{background:radial-gradient(ellipse at 5% 8%,rgba(255,105,190,.065),transparent 34%),radial-gradient(ellipse at 95% 32%,rgba(76,208,255,.06),transparent 35%),#080a14}}
+
+
+/* Terminal AI picker: keep the full control visible and open its menu upward
+   so the terminal's clipped outer frame cannot cut off the model list. */
+.terminal-shell .composer-bar{
+  min-width:0;
+}
+.terminal-shell .composer-bar>*{
+  min-width:0;
+}
+.terminal-shell .composer-bar .model-picker{
+  flex:0 1 220px;
+  width:min(220px,100%);
+  min-width:0;
+  max-width:100%;
+}
+.terminal-shell .model-picker-trigger{
+  width:100%;
+  min-width:0;
+}
+.terminal-shell .model-picker-options{
+  top:auto!important;
+  bottom:calc(100% + 8px);
+  left:0;
+  z-index:50;
+  width:min(260px,calc(100vw - 56px));
+  min-width:0;
+  max-width:100%;
+  max-height:min(46vh,280px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+@media(max-width:480px){
+  .terminal-shell .composer-bar .model-picker{
+    flex:1 1 100%;
+    width:100%;
+    max-width:100%;
+  }
+  .terminal-shell .model-picker-options{
+    width:100%;
+    max-width:100%;
+    max-height:min(42vh,240px);
+  }
+}
