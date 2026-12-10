@@ -221,16 +221,16 @@ export default {
       });
     }
 
-    const contractMatch = url.pathname.match(/^\\/api\\/v1\\/base\\/contract\\/(0x[a-fA-F0-9]{40})$/);
+    const contractAddress = url.pathname.startsWith("/api/v1/base/contract/") ? url.pathname.slice("/api/v1/base/contract/".length) : "";
     if (url.pathname.startsWith("/api/v1/base/contract/")) {
       if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
-      if (!contractMatch) return json({ error: "Enter a valid EVM contract address." }, 400);
+      if (!/^0x[a-fA-F0-9]{40}$/.test(contractAddress)) return json({ error: "Enter a valid EVM contract address." }, 400);
       const limited = await enforceLimit(env.API_LIMITER, ip + ":v1-base-contract");
       if (limited) return limited;
       if (!env.BASE_RPC_URL) return json({ error: "Base RPC provider is not configured.", providerStatus: "unconfigured" }, 503);
       const health = await checkBaseRpc(env.BASE_RPC_URL);
       if (!health.ok) return json({ error: "Base RPC provider is unavailable or misconfigured.", providerStatus: "unavailable" }, 502);
-      const address = contractMatch[1];
+      const address = contractAddress;
       const codeResult = await callBaseRpc(env.BASE_RPC_URL, "eth_getCode", [address, "latest"]);
       if (!codeResult.ok || typeof codeResult.result !== "string" || !/^0x[0-9a-f]*$/i.test(codeResult.result)) {
         return json({ error: "Contract bytecode is temporarily unavailable." }, 502);
