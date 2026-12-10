@@ -2056,3 +2056,83 @@ input:not([type="checkbox"]):not([type="file"]),textarea,select{
 .model-picker-option{min-height:42px!important;border:1px solid transparent!important;border-radius:9px!important}
 .model-picker-option:hover,.model-picker-option.is-selected{background:linear-gradient(90deg,rgba(255,119,196,.12),rgba(112,238,228,.07))!important;border-color:rgba(255,119,196,.18)!important}
 @media(max-width:560px){.inline-select-options{max-height:min(240px,42vh);padding:6px}.inline-select-trigger{min-height:45px;padding:9px 11px}.inline-select-option{min-height:44px}}
+
+
+/* Unified conversation terminal */
+.terminal-shell{
+  width:min(860px,100%);
+  margin:38px auto 0;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  max-height:min(72vh,780px);
+  min-height:250px;
+  overflow:hidden;
+  text-align:left;
+  border:1px solid rgba(160,180,220,.19);
+  border-radius:17px;
+  background:linear-gradient(155deg,rgba(12,17,27,.94),rgba(7,11,18,.97));
+  box-shadow:0 22px 80px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter:blur(22px);
+}
+.terminal-header{
+  flex:0 0 auto;
+  min-height:42px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:0 15px;
+  border-bottom:1px solid rgba(160,180,220,.13);
+  background:rgba(255,255,255,.025);
+}
+.terminal-window-controls{display:flex;gap:6px}
+.terminal-window-controls i{width:7px;height:7px;border-radius:50%;background:#687184}
+.terminal-window-controls i:first-child{background:#d68d9b}
+.terminal-window-controls i:nth-child(2){background:#d8bd83}
+.terminal-window-controls i:nth-child(3){background:#83c7b5}
+.terminal-title{flex:1;min-width:0;color:#cbd4e5;font:9px 'DM Mono',monospace;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.terminal-prompt-mark{color:#83e4d8;font-size:14px;margin-right:5px}
+.terminal-context{color:#74849b;margin-left:7px}
+.terminal-live{display:flex;align-items:center;gap:6px;color:#8ed7bd;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.terminal-live i{width:6px;height:6px;border-radius:50%;background:#79d8ae;box-shadow:0 0 9px rgba(121,216,174,.65)}
+.terminal-shell .chat-workspace-tools{flex:0 0 auto;margin:0;padding:9px 15px;border-bottom:1px solid rgba(160,180,220,.10)}
+.terminal-shell .chat-output{
+  width:100%;
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none;
+  margin:0;
+  padding:17px 18px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(142,160,195,.35) transparent;
+}
+.terminal-shell .chat-output.visible{display:flex}
+.terminal-shell .composer-shell{
+  flex:0 0 auto;
+  width:100%;
+  margin:0;
+  padding:12px 13px 10px;
+  border-top:1px solid rgba(160,180,220,.13);
+  background:rgba(11,15,23,.96);
+}
+.terminal-shell .composer-glow{display:none}
+.terminal-shell .composer{border-radius:12px;background:rgba(20,25,37,.96);box-shadow:none}
+.terminal-shell .composer-caption{margin-top:7px}
+.terminal-shell .bubble{max-width:min(88%,760px);overflow-wrap:anywhere}
+.terminal-shell .message{min-width:0}
+.terminal-shell .message-actions{margin-left:35px}
+.hero.conversation-active{padding-top:34px}
+.hero.conversation-active .terminal-shell{margin-top:24px}
+@media(max-width:760px){
+  .terminal-shell{max-height:72vh;min-height:220px;margin-top:28px;border-radius:14px}
+  .terminal-header{min-height:39px;padding:0 11px;gap:9px}
+  .terminal-title{font-size:8px}
+  .terminal-shell .chat-output{padding:13px 11px}
+  .terminal-shell .composer-shell{padding:9px}
+  .terminal-shell .bubble{max-width:92%}
+  .terminal-shell .message-actions{margin-left:34px}
+  .hero.conversation-active{padding-top:24px}
+}
+@media(max-height:650px){.terminal-shell{max-height:66vh}}

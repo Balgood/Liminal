@@ -24,7 +24,7 @@ function restoreLocalHistory(){
    if(item.role==='user')addUserActions(row,item.content,item.created_at||null);
    else addAssistantActions(row,item.content,index===valid.length-1);
   });
-  output.classList.add('visible');$('#chatWorkspaceTools').hidden=false;
+  output.classList.add('visible');$('#chatWorkspaceTools').hidden=false;output.scrollTop=output.scrollHeight;
   if(!conversationLayout)placeComposerAfterChat();
   return true;
  }catch{return false;}
@@ -128,7 +128,7 @@ async function submit(text=prompt.value,options={}){
         try{
           const chunk=JSON.parse(payload);
           const delta=chunk.choices?.[0]?.delta?.content ?? chunk.response;
-          if(typeof delta==='string'){answer+=delta;bubble.textContent=answer;output.scrollIntoView({block:'end',behavior:'smooth'});}
+          if(typeof delta==='string'){answer+=delta;bubble.textContent=answer;output.scrollTop=output.scrollHeight;}
         }catch{}
       }
     }
@@ -147,7 +147,7 @@ async function submit(text=prompt.value,options={}){
       notify(error.message||'The AI connection encountered a problem.');
     }
   }finally{
-    isBusy=false;activeController=null;$('#stopGeneration').hidden=true;resize();composerShell.scrollIntoView({block:'end',behavior:'smooth'});prompt.focus();
+    isBusy=false;activeController=null;$('#stopGeneration').hidden=true;resize();output.scrollTop=output.scrollHeight;prompt.focus();
   }
 }
 send.addEventListener('click',()=>submit());
