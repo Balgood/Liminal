@@ -2346,11 +2346,3 @@ body{
 .footer-social:hover img{border-color:var(--accent)}
 @media(max-width:760px){.footer-socials{justify-content:flex-start;gap:12px}.footer-social{font-size:11px}.footer-social img{width:25px;height:25px;flex-basis:25px}}
 
-
-/* Official token contract link, directly below Liminal's X profile. */
-.footer-social-item{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
-.footer-contract-link{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:7px 9px;border:1px solid rgba(112,234,255,.28);border-radius:8px;background:linear-gradient(100deg,rgba(255,120,200,.09),rgba(112,234,255,.07));color:#eaf6ff;font:700 9px var(--font-display);letter-spacing:.06em;transition:border-color .2s ease,background .2s ease,transform .2s ease}
-.footer-contract-link:hover{border-color:rgba(112,234,255,.7);background:linear-gradient(100deg,rgba(255,120,200,.15),rgba(112,234,255,.13));transform:translateY(-1px);color:#fff}
-.footer-contract-label{color:var(--anime-cyan)}
-.footer-contract-address{color:#cbd7f4;font:8px ui-monospace,monospace;letter-spacing:0}
-@media(max-width:760px){.footer-social-item{gap:8px}.footer-contract-link{font-size:9px}.footer-contract-address{font-size:8px}}
